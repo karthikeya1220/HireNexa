@@ -3,49 +3,54 @@
 @tailwind utilities;
 
 @layer base {
+  /* Warm paper ramp — the hiring desk the product lives on. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 271 91% 65%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 346 77% 60%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 271 91% 65%;
-    --radius: 0.5rem;
+    --background: 40 36% 95%;
+    --foreground: 33 17% 10%;
+    --card: 40 50% 98%;
+    --card-foreground: 33 17% 10%;
+    --popover: 40 50% 98%;
+    --popover-foreground: 33 17% 10%;
+    --primary: 33 17% 10%;
+    --primary-foreground: 40 36% 96%;
+    --secondary: 38 33% 91%;
+    --secondary-foreground: 33 17% 10%;
+    --muted: 38 33% 91%;
+    --muted-foreground: 35 11% 39%;
+    --accent: 10 71% 41%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 2 62% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 33 15% 86%;
+    --input: 33 15% 86%;
+    --ring: 10 71% 41%;
+    --positive: 148 33% 32%;
+    --warning: 32 70% 38%;
+    --radius: 0.625rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 271 91% 65%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 346 77% 60%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 271 91% 65%;
+    --background: 40 9% 6%;
+    --foreground: 39 35% 90%;
+    --card: 40 8% 10%;
+    --card-foreground: 39 35% 90%;
+    --popover: 40 8% 10%;
+    --popover-foreground: 39 35% 90%;
+    --primary: 39 35% 90%;
+    --primary-foreground: 40 9% 8%;
+    --secondary: 36 8% 14%;
+    --secondary-foreground: 39 35% 90%;
+    --muted: 36 8% 14%;
+    --muted-foreground: 34 7% 57%;
+    --accent: 12 74% 57%;
+    --accent-foreground: 20 40% 10%;
+    --destructive: 4 60% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 39 8% 22%;
+    --input: 39 8% 22%;
+    --ring: 12 74% 57%;
+    --positive: 148 35% 62%;
+    --warning: 36 75% 62%;
   }
 }
 
@@ -53,43 +58,34 @@
   * {
     @apply border-border;
   }
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
   }
 }
 
 @layer components {
-  .glass-card {
-    @apply bg-background/50 backdrop-blur-md rounded-xl p-6 shadow-lg border border-border;
+  .panel {
+    @apply rounded-xl border border-border bg-card p-6;
   }
 
   .btn-primary {
-    @apply px-4 py-2 rounded-lg bg-gradient-to-r from-rose-500 to-violet-500 text-white font-medium shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {
-    @apply px-4 py-2 rounded-lg bg-secondary text-secondary-foreground font-medium shadow-sm hover:bg-secondary/80 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60;
   }
-
-  .dot-pattern {
-    background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-}
-
-@keyframes pulse-slow {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 0.8;
-  }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Custom scrollbar */
@@ -108,11 +104,155 @@
 
 /* Drag and drop styles */
 .drag-active {
-  @apply border-primary border-dashed scale-[1.02] bg-primary/5;
+  @apply border-primary border-dashed bg-primary/5;
 }
 
-/* Gradient text */
-.gradient-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-rose-500 to-violet-500;
+/* Figures and meta share one tabular face */
+.figure {
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------
+   Landing page
+   Warm paper ramp, ink text, one vermilion stamp accent.
+   --------------------------------------------------------------- */
+.lp {
+  --lp-canvas: #f7f4ee;
+  --lp-surface: #fdfbf7;
+  --lp-raised: #efe9df;
+  --lp-ink: #1f1b16;
+  --lp-ink-2: #5e554a;
+  --lp-ink-3: #6f6659;
+  --lp-line: rgba(31, 27, 22, 0.1);
+  --lp-line-strong: rgba(31, 27, 22, 0.18);
+  --lp-accent: #b4371f;
+  --lp-accent-ink: #ffffff;
+  --lp-accent-soft: rgba(180, 55, 31, 0.07);
+  --lp-positive: #3f7d58;
+  font-family: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--lp-canvas);
+  color: var(--lp-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark .lp {
+  --lp-canvas: #12110f;
+  --lp-surface: #1c1a18;
+  --lp-raised: #262421;
+  --lp-ink: #efe9de;
+  --lp-ink-2: #aaa398;
+  --lp-ink-3: #9a938a;
+  --lp-line: rgba(239, 233, 222, 0.1);
+  --lp-line-strong: rgba(239, 233, 222, 0.2);
+  --lp-accent: #e2603f;
+  --lp-accent-ink: #1c130f;
+  --lp-accent-soft: rgba(226, 96, 63, 0.1);
+  --lp-positive: #6fbf8f;
+}
+
+.lp-serif {
+  font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.lp-mono {
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-card {
+  background-color: var(--lp-surface);
+  border: 1px solid var(--lp-line);
+  border-radius: 16px;
+}
+
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background-color: var(--lp-ink);
+  color: var(--lp-canvas);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms
+      cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-btn:hover {
+  opacity: 0.88;
+}
+
+.lp-btn:active {
+  transform: scale(0.985);
+}
+
+.lp-btn-quiet {
+  background-color: transparent;
+  color: var(--lp-ink);
+  border: 1px solid var(--lp-line-strong);
+}
+
+.lp-btn-quiet:hover {
+  opacity: 1;
+  background-color: var(--lp-raised);
+}
+
+.lp-btn-sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.lp a,
+.lp button {
+  outline-color: var(--lp-accent);
+}
+
+.lp :focus-visible {
+  outline: 2px solid var(--lp-accent);
+  outline-offset: 2px;
+}
+
+/* Signature: a rubber stamp, used twice on the page. */
+.lp-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 5px;
+  border: 2px solid var(--lp-accent);
+  border-radius: 4px;
+  color: var(--lp-accent);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  transform: rotate(-3deg);
+  outline: 1px solid var(--lp-accent);
+  outline-offset: 2px;
+  transform-origin: center;
+  white-space: nowrap;
+}
+
+.lp-rule {
+  height: 1px;
+  background-color: var(--lp-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp *::before,
+  .lp *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 

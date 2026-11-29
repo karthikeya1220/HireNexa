@@ -54,6 +54,11 @@ const config = {
           foreground: "hsl(var(--card-foreground))",
         },
       },
+      fontFamily: {
+        sans: ["var(--font-instrument-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-instrument-serif)", "Georgia", "Times New Roman", "serif"],
+        mono: ["var(--font-plex-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

@@ -1,61 +1,28 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Moon, Sun } from "lucide-react"
-import { motion } from "framer-motion"
 import { useTheme } from "next-themes"
 
-export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+export function ThemeToggle({ className = "" }: { className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  if (!mounted) {
-    return (
-      <div className="h-8 w-8 rounded-full glass-card flex items-center justify-center">
-        <div className="h-4 w-4 bg-gray-300 dark:bg-gray-700 rounded-full animate-pulse"></div>
-      </div>
-    )
-  }
-
-  const toggleTheme = () => {
-    setTheme(theme === "light" ? "dark" : "light")
-  }
+  const isDark = mounted && resolvedTheme === "dark"
 
   return (
-    <motion.button
-      onClick={toggleTheme}
-      className="relative h-8 w-8 rounded-full bg-white/20 flex items-center justify-center border border-white/30"
-      whileTap={{ scale: 0.9 }}
-      whileHover={{ scale: 1.1 }}
-      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[color:var(--lp-line)] text-[var(--lp-ink-2)] transition-colors duration-150 hover:bg-[var(--lp-raised)] hover:text-[var(--lp-ink)] ${className}`}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      <motion.div
-        initial={false}
-        animate={{
-          rotate: theme === "dark" ? 0 : 180,
-          opacity: theme === "dark" ? 1 : 0,
-        }}
-        transition={{ duration: 0.3 }}
-        className="absolute"
-      >
-        <Moon className="h-4 w-4 text-white" />
-      </motion.div>
-      <motion.div
-        initial={false}
-        animate={{
-          rotate: theme === "light" ? 0 : -180,
-          opacity: theme === "light" ? 1 : 0,
-        }}
-        transition={{ duration: 0.3 }}
-        className="absolute"
-      >
-        <Sun className="h-4 w-4 text-white" />
-      </motion.div>
-    </motion.button>
+      {isDark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
+    </button>
   )
 }
-
