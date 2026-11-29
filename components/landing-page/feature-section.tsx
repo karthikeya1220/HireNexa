@@ -1,329 +1,197 @@
-"use client"
+import { FileCheck2 } from "lucide-react"
 
-import { motion } from "framer-motion"
-import { useInView } from "react-intersection-observer"
-import { Check } from "lucide-react"
-import Image from "next/image"
+const parsedFields = [
+  { label: "Current role", value: "Backend engineer" },
+  { label: "Experience", value: "7 years" },
+  { label: "Skills", value: "Go, Kubernetes, Postgres, Terraform" },
+  { label: "Education", value: "B.Tech, NIT Trichy" },
+]
+
+const scoreRows = [
+  { name: "Problem solving", a: 4, b: 5 },
+  { name: "Technical depth", a: 3, b: 4 },
+  { name: "Communication", a: 4, b: 4 },
+]
+
+const stages = [
+  { name: "Applied", count: 85, width: 34 },
+  { name: "Screening", count: 60, width: 24 },
+  { name: "Interview", count: 40, width: 16 },
+  { name: "Offer", count: 15, width: 9 },
+  { name: "Hired", count: 5, width: 5 },
+]
+
+const vendors = [
+  { name: "Northgate Search", submitted: 12, interviewing: 3 },
+  { name: "Kestrel Talent", submitted: 8, interviewing: 1 },
+  { name: "Direct applications", submitted: 31, interviewing: 6 },
+]
+
 export function FeatureSection() {
-
-  const [ref1, inView1] = useInView({
-    triggerOnce: false,
-    threshold: 0.1,
-  })
-
-  const [ref2, inView2] = useInView({
-    triggerOnce: false,
-    threshold: 0.1,
-  })
-
-  const [ref3, inView3] = useInView({
-    triggerOnce: false,
-    threshold: 0.1,
-  })
- 
-  const [ref4, inView4] = useInView({
-    triggerOnce: false,
-    threshold: 0.1,
-  })
-
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 60 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 30,
-        duration: 0.8,
-      },
-    },
-  }
-
-  // const staggerContainer = {
-  //   hidden: { opacity: 0 },
-  //   visible: {
-  //     opacity: 1,
-  //     transition: {
-  //       staggerChildren: 0.2,
-  //     },
-  //   },
-  // }
-
   return (
-    <section id="features" className="py-24 bg-white dark:bg-gray-900 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute -top-40 -right-40 w-80 h-80 bg-violet-500/5 rounded-full"></div>
-      <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-600/5 rounded-full"></div>
-
-      <div className="container mx-auto px-4 relative z-10">
-        <motion.div
-          ref={ref1}
-          variants={fadeInUp}
-          initial="hidden"
-          animate={inView1 ? "visible" : "hidden"}
-          className="text-center mb-20"
-        >
-          <motion.span
-            className="inline-block px-4 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 rounded-full text-sm font-medium mb-4"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={inView1 ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            AI-Powered Recruitment
-          </motion.span>
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
-            Find Your{" "}
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-600 to-indigo-600 dark:from-violet-400 dark:to-indigo-400">
-              Perfect
-            </span>
-            <br />
-            Candidate - Every Time.
+    <section id="features" className="border-t border-[color:var(--lp-line)]">
+      <div className="mx-auto max-w-[1240px] px-6 py-20 lg:px-8 lg:py-24">
+        <div className="max-w-[46rem]">
+          <p className="lp-mono text-[12px] leading-5 text-[var(--lp-ink-3)]">Product</p>
+          <h2 className="lp-serif mt-4 text-[34px] leading-[1.08] tracking-[-0.02em] sm:text-[42px]">
+            The pile is smaller before you open a resume.
           </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Find the right candidates effortlessly. Collaborate with your team and let AI handle the details. 50% faster
-            hires!
+          <p className="mt-5 max-w-[38rem] text-[16px] leading-[1.65] text-[var(--lp-ink-2)]">
+            Four things happen between an upload and a shortlist. None of them need a spreadsheet.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-10">
-          <motion.div
-            ref={ref2}
-            variants={fadeInUp}
-            initial="hidden"
-            animate={inView2 ? "visible" : "hidden"}
-            whileHover={{
-              y: -8,
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.05)",
-            }}
-            transition={{ type: "spring", stiffness: 400, damping: 17 }}
-            className="bg-white dark:bg-gray-800/50 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700"
-          >
-            <div className="mb-6">
-              <div className="flex items-center space-x-2 mb-2">
-                <div className="h-3 w-3 rounded-full bg-violet-500"></div>
-                <span className="text-sm text-violet-600 dark:text-violet-400 font-medium">Seniority</span>
-                <div className="ml-2 text-gray-400">...</div>
-              </div>
-              <div className="flex items-center space-x-2 mb-2">
-                <div className="h-3 w-3 rounded-full bg-violet-500"></div>
-                <span className="text-sm text-violet-600 dark:text-violet-400 font-medium">Skills</span>
-                <div className="ml-2 px-2 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 text-xs rounded-full">
-                  Career Path
-                </div>
-              </div>
-              <div className="flex items-center space-x-2">
-                <div className="h-3 w-3 rounded-full bg-violet-500"></div>
-                <span className="text-sm text-violet-600 dark:text-violet-400 font-medium">Trends</span>
-                <div className="ml-2 px-2 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 text-xs rounded-full">
-                  Similar Roles
-                </div>
-              </div>
-            </div>
-
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Contextual Search
-              <br />
-              Beyond Keywords
-            </h3>
-            <p className="text-gray-600 dark:text-gray-300">
-              Find candidates who align perfectly. Semantic search interprets the full context of your needs, offering
-              smarter and more relevant matches than basic keyword searches ever could.
-            </p>
-
-            <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-              <div className="flex items-center space-x-2">
-                <Check className="h-4 w-4 text-violet-500 dark:text-violet-400" />
-                <span className="text-sm text-gray-600 dark:text-gray-300">Understands career context</span>
-              </div>
-              <div className="flex items-center space-x-2 mt-2">
-                <Check className="h-4 w-4 text-violet-500 dark:text-violet-400" />
-                <span className="text-sm text-gray-600 dark:text-gray-300">Identifies hidden talent</span>
-              </div>
-              <div className="flex items-center space-x-2 mt-2">
-                <Check className="h-4 w-4 text-violet-500 dark:text-violet-400" />
-                <span className="text-sm text-gray-600 dark:text-gray-300">Matches beyond job titles</span>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            ref={ref3}
-            variants={fadeInUp}
-            initial="hidden"
-            animate={inView3 ? "visible" : "hidden"}
-            whileHover={{
-              y: -8,
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.05)",
-            }}
-            transition={{ type: "spring", stiffness: 400, damping: 17 }}
-            className="bg-white dark:bg-gray-800/50 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700"
-          >
-            <div className="mb-6">
-              <div className="relative w-full h-32 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-4">
-                <div className="text-xl font-bold text-gray-900 dark:text-white">
-                  Predict Career Moves
-                  <br />
-                  with Confidence
-                </div>
+        <div className="mt-10 grid gap-5 lg:grid-cols-12">
+          {/* Parsing */}
+          <article className="lp-card p-6 lg:col-span-7">
+            <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] sm:items-start">
+              <div>
+                <h3 className="text-[19px] font-medium leading-6 tracking-[-0.01em]">Parses the file, not the keyword</h3>
+                <p className="mt-3 text-[14px] leading-[1.65] text-[var(--lp-ink-2)]">
+                  A PDF or DOCX goes in and the profile comes out: contact details, employers, dates, skills, education.
+                  The same file uploaded twice is caught by its hash, not by name.
+                </p>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center">
-                  <div className="w-full">
-                    <div className="flex justify-between mb-1">
-                      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Likely To Move</span>
-                      <span className="text-sm font-medium text-violet-600 dark:text-violet-400">72.8%</span>
+              <div className="rounded-xl border border-[color:var(--lp-line)] bg-[var(--lp-raised)] p-4">
+                <p className="lp-mono text-[11px] text-[var(--lp-ink-3)]">Extracted</p>
+                <dl className="mt-3 space-y-2.5">
+                  {parsedFields.map((field) => (
+                    <div key={field.label}>
+                      <dt className="text-[11px] leading-4 text-[var(--lp-ink-3)]">{field.label}</dt>
+                      <dd className="text-[12px] leading-[1.4] text-[var(--lp-ink)]">{field.value}</dd>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-                      <motion.div
-                        className="bg-gradient-to-r from-violet-500 to-violet-600 h-2 rounded-full"
-                        initial={{ width: 0 }}
-                        animate={inView3 ? { width: "73%" } : { width: 0 }}
-                        transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-                      ></motion.div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <div className="text-violet-500 dark:text-violet-400">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M5 12H19M19 12L12 5M19 12L12 19"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-                  <span className="text-sm text-gray-600 dark:text-gray-300">Career Advancement</span>
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <div className="text-violet-500 dark:text-violet-400">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M5 12H19M19 12L12 5M19 12L12 19"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-                  <span className="text-sm text-gray-600 dark:text-gray-300">Professional Milestone</span>
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <div className="text-violet-500 dark:text-violet-400">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M5 12H19M19 12L12 5M19 12L12 19"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-                  <span className="text-sm text-gray-600 dark:text-gray-300">Industry Movement</span>
+                  ))}
+                </dl>
+                <div className="mt-3 flex items-center gap-1.5 border-t border-[color:var(--lp-line)] pt-3">
+                  <FileCheck2 size={16} strokeWidth={1.5} className="text-[var(--lp-positive)]" />
+                  <span className="lp-mono text-[11px] text-[var(--lp-ink-3)]">hash 9f2c&hellip; &middot; no duplicate</span>
                 </div>
               </div>
             </div>
+          </article>
 
-            <p className="text-gray-600 dark:text-gray-300">
-              Discover candidates ready for their next step. Perfect analyzes career, industry, and company trajectories
-              to predict how likely someone is to make a move.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 60 }}
-            animate={inView3 ? { opacity: 1, y: 0 } : { opacity: 0, y: 60 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30, delay: 0.2 }}
-            whileHover={{
-              y: -8,
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.05)",
-            }}
-            className="bg-white dark:bg-gray-800/50 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700"
-          >
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Understand Career Patterns</h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Go deeper than job titles and timelines. Evaluate candidates by analyzing their career trajectories,
-              focusing on growth, impact, and progression.
+          {/* Interview scorecards */}
+          <article className="lp-card p-6 lg:col-span-5">
+            <h3 className="text-[19px] font-medium leading-6 tracking-[-0.01em]">Panel scorecards, one debrief</h3>
+            <p className="mt-3 text-[14px] leading-[1.65] text-[var(--lp-ink-2)]">
+              Interviewers rate the same four criteria out of five. When the last scorecard lands, the debrief pulls the
+              ratings together, names where the panel disagreed and keeps every note with the candidate.
             </p>
 
-            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
-              <div className="flex items-start space-x-3 mb-3">
-                <div className="h-8 w-8 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-violet-600 dark:text-violet-400 font-bold">
-                  P
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-gray-900 dark:text-white">
-                    Technical Lead • ACME SaaS Tech Company
+            <div className="mt-5 rounded-xl border border-[color:var(--lp-line)] bg-[var(--lp-raised)] px-4 py-3">
+              <div className="flex items-center justify-between gap-3 pb-2">
+                <span className="text-[11px] text-[var(--lp-ink-3)]">Criterion</span>
+                <span className="lp-mono text-[11px] text-[var(--lp-ink-3)]">Dana / Marcus</span>
+              </div>
+              <ul>
+                {scoreRows.map((row) => (
+                  <li
+                    key={row.name}
+                    className="flex items-center justify-between gap-3 border-t border-[color:var(--lp-line)] py-2"
+                  >
+                    <span className="text-[12px] leading-5 text-[var(--lp-ink-2)]">{row.name}</span>
+                    <span className="lp-mono text-[12px] text-[var(--lp-ink)]">
+                      {row.a} / {row.b}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-1 flex items-center justify-between border-t border-[color:var(--lp-line)] pt-3">
+                <span className="text-[12px] text-[var(--lp-ink-2)]">Panel alignment</span>
+                <span className="lp-mono text-[13px] text-[var(--lp-ink)]">
+                  82<span className="text-[var(--lp-ink-3)]">% &middot; one divergence</span>
+                </span>
+              </div>
+            </div>
+          </article>
+
+          {/* Pipeline */}
+          <article className="lp-card p-6 lg:col-span-5">
+            <h3 className="text-[19px] font-medium leading-6 tracking-[-0.01em]">One pipeline, five stages</h3>
+            <p className="mt-3 text-[14px] leading-[1.65] text-[var(--lp-ink-2)]">
+              Move a candidate on the board, or several at once. Each change lands in the activity trail with a name,
+              a time and the stage it came from.
+            </p>
+
+            <div className="mt-6">
+              <div className="flex h-2 gap-[3px] overflow-hidden rounded-full" role="img" aria-label="Pipeline from applied to hired">
+                {stages.map((stage) => (
+                  <span
+                    key={stage.name}
+                    style={{ width: `${stage.width}%` }}
+                    className={
+                      stage.name === "Hired" ? "bg-[var(--lp-accent)]" : "bg-[var(--lp-line-strong)]"
+                    }
+                  />
+                ))}
+              </div>
+              <div className="mt-3 grid grid-cols-5 gap-1">
+                {stages.map((stage) => (
+                  <div key={stage.name}>
+                    <p className="lp-mono text-[12px] leading-4 text-[var(--lp-ink)]">{stage.count}</p>
+                    <p className="text-[11px] leading-4 text-[var(--lp-ink-3)]">{stage.name}</p>
                   </div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">2020 - Present</div>
-                </div>
+                ))}
               </div>
-
-              <motion.div
-                className="ml-11 border-l-2 border-gray-300 dark:border-gray-600 pl-4 space-y-3"
-                initial={{ height: 0, opacity: 0 }}
-                animate={inView3 ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
-                transition={{ duration: 0.8, delay: 0.6 }}
-              >
-                <div className="text-xs">
-                  <div className="font-medium text-gray-700 dark:text-gray-300">Sr. Software Engineer → Triangle</div>
-                </div>
-                <div className="text-xs">
-                  <div className="font-medium text-gray-700 dark:text-gray-300">Engineering Manager → Box</div>
-                </div>
-              </motion.div>
             </div>
-          </motion.div>
 
-          <motion.div
-            ref={ref4}
-            initial={{ opacity: 0, y: 60 }}
-            animate={inView4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 60 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30, delay: 0.3 }}
-            whileHover={{
-              y: -8,
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.05)",
-            }}
-            className="bg-white dark:bg-gray-800/50 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700"
-          >
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Leverage Your
-              <br />
-              Team&apos;s Network
-            </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Uncover hidden opportunities by analyzing your team&apos;s professional connections, offering insights to
-              engage candidates effectively.
+            <p className="mt-4 border-t border-[color:var(--lp-line)] pt-3 text-[12px] leading-5 text-[var(--lp-ink-3)]">
+              Moved to interview &middot; Dana Whitfield &middot; 14:06
             </p>
+          </article>
 
-            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-xs text-gray-500 dark:text-gray-400">CONTACT VIA LINKEDIN</div>
+          {/* Vendors */}
+          <article className="lp-card p-6 lg:col-span-7">
+            <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] sm:items-start">
+              <div>
+                <h3 className="text-[19px] font-medium leading-6 tracking-[-0.01em]">Vendors sit next to direct applicants</h3>
+                <p className="mt-3 text-[14px] leading-[1.65] text-[var(--lp-ink-2)]">
+                  Agency submissions are counted per vendor, so you can see who is actually filling roles. Finalists who
+                  were close but not hired stay in the talent pool with their score attached.
+                </p>
+
               </div>
 
-              <div className="flex items-center space-x-3">
-                <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-600 overflow-hidden">
-                  <Image src="/placeholder.svg" alt="Profile" className="h-full w-full object-cover" width={40} height={40} />
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-gray-900 dark:text-white">Alex Chen • Product Manager</div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Your colleague Sam Roberts knows them</div>
-                </div>
+              <div className="overflow-hidden rounded-xl border border-[color:var(--lp-line)]">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="bg-[var(--lp-raised)]">
+                      <th className="px-3 py-2 text-[11px] font-normal text-[var(--lp-ink-3)]">
+                        Source
+                      </th>
+                      <th className="px-3 py-2 text-right text-[11px] font-normal text-[var(--lp-ink-3)]">
+                        Submitted
+                      </th>
+                      <th className="px-3 py-2 text-right text-[11px] font-normal text-[var(--lp-ink-3)]">
+                        Interviewing
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vendors.map((vendor) => (
+                      <tr key={vendor.name} className="border-t border-[color:var(--lp-line)]">
+                        <td className="px-3 py-2.5 text-[12px] leading-4 text-[var(--lp-ink-2)]">{vendor.name}</td>
+                        <td className="lp-mono px-3 py-2.5 text-right text-[12px] text-[var(--lp-ink)]">
+                          {vendor.submitted}
+                        </td>
+                        <td className="lp-mono px-3 py-2.5 text-right text-[12px] text-[var(--lp-ink)]">
+                          {vendor.interviewing}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
-          </motion.div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--lp-line)] pt-3">
+              <p className="lp-mono text-[11px] leading-4 text-[var(--lp-ink-3)]">Pool: 46 past finalists</p>
+              <p className="text-[12px] leading-4 text-[var(--lp-ink-3)]">Portal submissions land unread, with the vendor attached</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
   )
 }
-

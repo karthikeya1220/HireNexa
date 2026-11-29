@@ -1,218 +1,87 @@
-"use client"
+import Link from "next/link"
 
-import { motion } from "framer-motion"
-import { useInView } from "react-intersection-observer"
+const columns = [
+  {
+    title: "Product",
+    links: [
+      { label: "Parsing and scoring", href: "#features" },
+      { label: "Pipeline", href: "#pipeline" },
+      { label: "Insights", href: "#insights" },
+      { label: "Vendors and access", href: "#workflow" },
+    ],
+  },
+  {
+    title: "Use it",
+    links: [
+      { label: "Upload a resume", href: "/upload-resume" },
+      { label: "Open roles", href: "/jobs" },
+      { label: "Keyword matcher", href: "/keyword-matcher" },
+      { label: "Sign in", href: "/login" },
+    ],
+  },
+  {
+    title: "For vendors",
+    links: [
+      { label: "Vendor portal", href: "/portal" },
+      { label: "Vendor list", href: "/vendor" },
+      { label: "Help", href: "/help" },
+    ],
+  },
+]
 
 export function Footer() {
-  const [ref, inView] = useInView({
-    triggerOnce: false,
-    threshold: 0.1,
-  })
-
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.3,
-      },
-    },
-  }
-
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 24,
-      },
-    },
-  }
-
   return (
-    <footer ref={ref} className="bg-gray-50 dark:bg-gray-900 py-16 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-5"></div>
-
-      <div className="container mx-auto px-4 relative z-10">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate={inView ? "show" : "hidden"}
-          className="flex flex-col md:flex-row justify-between mb-12"
-        >
-          <motion.div variants={item} className="mb-8 md:mb-0">
-            <div className="flex items-center mb-4">
+    <footer className="border-t border-[color:var(--lp-line)] bg-[var(--lp-canvas)]">
+      <div className="mx-auto max-w-[1240px] px-6 py-12 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,0.6fr))]">
+          <div>
+            <div className="flex items-center gap-2.5">
               <svg
-                className="w-8 h-8 mr-2 text-violet-600 dark:text-violet-400"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 22 22"
+                fill="none"
+                aria-hidden="true"
+                className="text-[var(--lp-ink)]"
               >
-                <path
-                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
-                  fillOpacity="0.4"
-                />
-                <path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" />
+                <path d="M4 2.5h11.5L19 6v13.5H4V2.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M15 2.5V6h4" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M7.5 10.5h8M7.5 14h8M7.5 7h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
-              <span className="text-violet-600 dark:text-violet-400 text-2xl font-bold">ATS Checker</span>
+              <span className="text-[15px] font-medium tracking-[-0.01em]">HireNexa</span>
             </div>
-            <p className="text-gray-500 dark:text-gray-400 max-w-xs">
-              AI-powered recruitment platform that helps you find the perfect candidates faster.
-            </p>
-          </motion.div>
-
-          <motion.div variants={item} className="grid grid-cols-2 md:grid-cols-3 gap-8">
-            <div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-4">Product</h3>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Features
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Pricing
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Integrations
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    API
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-4">Company</h3>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    About
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Blog
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Careers
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Contact
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-4">Resources</h3>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Documentation
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    Support
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                  >
-                    FAQ
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          variants={item}
-          initial="hidden"
-          animate={inView ? "show" : "hidden"}
-          className="pt-8 border-t border-gray-200 dark:border-gray-800"
-        >
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="mb-4 md:mb-0">
-              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Policies</h3>
-              <div className="flex flex-wrap gap-4">
-                <a
-                  href="#"
-                  className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                >
-                  ESG Policy
-                </a>
-                <a
-                  href="#"
-                  className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                >
-                  Terms & Conditions
-                </a>
-                <a
-                  href="#"
-                  className="text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                >
-                  Privacy policy
-                </a>
-              </div>
-            </div>
-
-            <p className="text-gray-500 dark:text-gray-400 text-sm">
-              © 2021-2025 Talent Fabric LTD (Perfect, GoPerfect)
+            <p className="mt-4 max-w-[22rem] text-[13px] leading-[1.6] text-[var(--lp-ink-3)]">
+              Applicant tracking for teams that read every resume: parsed, scored against the posting, and kept in one
+              pipeline.
             </p>
           </div>
-        </motion.div>
+
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h3 className="text-[13px] font-medium leading-5">{column.title}</h3>
+              <ul className="mt-3 space-y-2">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-[13px] leading-5 text-[var(--lp-ink-2)] transition-colors duration-150 hover:text-[var(--lp-ink)]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[color:var(--lp-line)] pt-6 sm:flex-row">
+          <p className="lp-mono text-[11px] leading-4 text-[var(--lp-ink-3)]">© 2026 HireNexa</p>
+          <p className="lp-mono text-[11px] leading-4 text-[var(--lp-ink-3)]">
+            Resumes parsed on upload &middot; magic-link sign-in
+          </p>
+        </div>
       </div>
     </footer>
   )
 }
-
