@@ -1,53 +1,51 @@
 "use client"
 
-import { Icons } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import { CalendarDays, Briefcase, GraduationCap } from "lucide-react"
+import { Card } from "@/components/ui/card"
+import { CalendarDays, Briefcase, GraduationCap, User } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface ProfileCardProps {
   profile: {
-    _id: string;
-    filename: string;
-    filelink: string;
-    uploaded_at: string;
-    aiAnalysis?: string;
+    _id: string
+    filename: string
+    filelink: string
+    uploaded_at: string
+    aiAnalysis?: string
     analysis?: {
-      name: string;
-      email: string;
-      key_skills: string[];
+      name: string
+      email: string
+      key_skills: string[]
       education_details: Array<{
-        degree: string;
-        major: string;
-        institute: string;
-        graduation_year?: string;
-        location?: string;
-      }>;
+        degree: string
+        major: string
+        institute: string
+        graduation_year?: string
+        location?: string
+      }>
       work_experience_details: Array<{
-        company: string;
-        position: string;
-        dates: string;
-        responsibilities: string[];
-        location?: string;
-      }>;
-      experience_years?: number;
-      profile_summary?: string;
-    };
-    companyFeedback?: string[];
+        company: string
+        position: string
+        dates: string
+        responsibilities: string[]
+        location?: string
+      }>
+      experience_years?: number
+      profile_summary?: string
+    }
+    companyFeedback?: string[]
   }
 }
 
 export function ProfileCard({ profile }: ProfileCardProps) {
   const router = useRouter()
 
-  // Get profile display information
   const getProfileInfo = () => {
     if (profile.analysis) {
       const { name, email, key_skills, work_experience_details, education_details } = profile.analysis
 
       return {
-        name: name || "Unnamed Profile",
+        name: name || "Unnamed profile",
         email: email || "No email provided",
         latestRole: work_experience_details?.[0]?.position || "No position listed",
         latestCompany: work_experience_details?.[0]?.company || "No company listed",
@@ -60,7 +58,7 @@ export function ProfileCard({ profile }: ProfileCardProps) {
     }
 
     return {
-      name: "Unnamed Profile",
+      name: "Unnamed profile",
       email: "No email provided",
       latestRole: "No position listed",
       latestCompany: "No company listed",
@@ -80,66 +78,58 @@ export function ProfileCard({ profile }: ProfileCardProps) {
 
   return (
     <Card
-      className="overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-primary/20 group cursor-pointer"
+      className="cursor-pointer overflow-hidden border-border bg-card transition-colors hover:border-muted-foreground/30"
       onClick={() => router.push(`/profiles/${profile._id}`)}
     >
-      <div className="h-2 bg-gradient-to-r from-primary/80 to-primary/40 w-full" />
-      <CardHeader className="pb-2">
-        <div className="flex justify-between items-start">
-          <div className="space-y-1">
-            <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{profileInfo.name}</h3>
-            <p className="text-sm text-muted-foreground">{profileInfo.email}</p>
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <h3 className="truncate text-base font-medium">{profileInfo.name}</h3>
+            <p className="truncate text-[13px] text-muted-foreground">{profileInfo.email}</p>
           </div>
-          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-            <Icons.user className="h-5 w-5" />
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4 pb-3">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm">
-            <Briefcase className="h-4 w-4 text-primary" />
-            <span className="font-medium">{profileInfo.latestRole}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <div className="h-4 w-4" /> {/* Spacer for alignment */}
-            <span>{profileInfo.latestCompany}</span>
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <User size={16} strokeWidth={1.5} />
           </div>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm">
-            <GraduationCap className="h-4 w-4 text-primary" />
-            <span className="font-medium">{profileInfo.education}</span>
+        <div className="mt-4 space-y-3">
+          <div className="flex gap-2.5 text-[13px]">
+            <Briefcase size={15} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+            <div className="min-w-0">
+              <div className="truncate font-medium">{profileInfo.latestRole}</div>
+              <div className="truncate text-muted-foreground">{profileInfo.latestCompany}</div>
+            </div>
           </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <div className="h-4 w-4" /> {/* Spacer for alignment */}
-            <span>{profileInfo.institute}</span>
+
+          <div className="flex gap-2.5 text-[13px]">
+            <GraduationCap size={15} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+            <div className="min-w-0">
+              <div className="truncate font-medium">{profileInfo.education}</div>
+              <div className="truncate text-muted-foreground">{profileInfo.institute}</div>
+            </div>
           </div>
         </div>
 
         {profileInfo.skills.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {profileInfo.skills.slice(0, 3).map((skill, index) => (
-              <Badge key={index} variant="outline" className="bg-primary/5 hover:bg-primary/10">
+              <Badge key={index} variant="outline" className="text-xs font-normal text-muted-foreground">
                 {skill}
               </Badge>
             ))}
             {profileInfo.skills.length > 3 && (
-              <Badge variant="outline" className="bg-muted/50">
+              <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
                 +{profileInfo.skills.length - 3} more
               </Badge>
             )}
           </div>
         )}
-      </CardContent>
-      <CardFooter className="border-t pt-3 pb-3 text-xs text-muted-foreground">
-        <div className="flex items-center gap-1.5">
-          <CalendarDays className="h-3.5 w-3.5" />
-          <span>Uploaded {formattedDate}</span>
-        </div>
-      </CardFooter>
+      </div>
+
+      <div className="flex items-center gap-1.5 border-t border-border px-5 py-2.5 text-xs text-muted-foreground">
+        <CalendarDays size={13} strokeWidth={1.5} />
+        <span className="figure">Uploaded {formattedDate}</span>
+      </div>
     </Card>
   )
 }
-

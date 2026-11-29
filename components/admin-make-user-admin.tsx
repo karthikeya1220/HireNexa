@@ -83,7 +83,7 @@ export function MakeUserAdmin() {
   }
 
   return (
-    <div className="border rounded-lg p-6 shadow-sm bg-card">
+    <div className="rounded-xl border border-border bg-card p-6">
       <h3 className="text-lg font-medium mb-4">Grant Admin Privileges</h3>
 
       <form onSubmit={handleSubmit} className="space-y-4">

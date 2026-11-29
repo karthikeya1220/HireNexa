@@ -1,10 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useAuth } from "@/context/auth-context"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { motion } from "framer-motion"
 import {
   FileText,
   User,
@@ -12,20 +11,27 @@ import {
   Settings,
   LogOut,
   X,
-  Upload,
   Briefcase,
   HelpCircle,
   ChevronLeft,
-  ArrowRightToLine,
+  ChevronRight,
   Building,
   Shield,
   Key,
+  Menu,
 } from "lucide-react"
 import { useMobile } from "@/hooks/use-mobile"
 
 interface DashboardSidebarProps {
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
+}
+
+interface NavItem {
+  id: string
+  label: string
+  icon: React.ReactNode
+  href: string
 }
 
 export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
@@ -35,7 +41,13 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
   const isMobile = useMobile()
   const pathname = usePathname()
   const [activeItem, setActiveItem] = useState("")
-  const [isHovering, setIsHovering] = useState<string | null>(null)
+  // The drawer is closed by default on small screens, independent of the
+  // page-level sidebar state, so every page gets the same mobile behaviour.
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     // Map paths to navigation items
@@ -58,303 +70,155 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
     }
   }, [pathname])
 
-  const sidebarVariants = {
-    expanded: {
-      width: "16rem",
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 30,
-      },
-    },
-    collapsed: {
-      width: isMobile ? "0rem" : "4.5rem",
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 30,
-      },
-    },
-    mobile: {
-      x: isOpen ? 0 : "-100%",
-      width: "16rem",
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 30,
-      },
-    },
+  const navItems: NavItem[] = [
+    { id: "upload", label: "Analyze resume", icon: <FileText size={18} strokeWidth={1.5} />, href: "/upload-resume" },
+    { id: "profiles", label: "My profiles", icon: <User size={18} strokeWidth={1.5} />, href: "/profiles" },
+    { id: "keywords", label: "Keyword matcher", icon: <Search size={18} strokeWidth={1.5} />, href: "/keyword-matcher" },
+    { id: "jobs", label: "Job management", icon: <Briefcase size={18} strokeWidth={1.5} />, href: "/job" },
+    { id: "vendors", label: "Vendor management", icon: <Building size={18} strokeWidth={1.5} />, href: "/vendor" },
+  ]
+
+  const adminNavItems: NavItem[] = [
+    { id: "admin", label: "Admin dashboard", icon: <Shield size={18} strokeWidth={1.5} />, href: "/admin" },
+    { id: "admin-access", label: "Admin access", icon: <Key size={18} strokeWidth={1.5} />, href: "/admin-access" },
+  ]
+
+  const secondaryNavItems: NavItem[] = [
+    { id: "settings", label: "Settings", icon: <Settings size={18} strokeWidth={1.5} />, href: "/settings" },
+    { id: "help", label: "Help & support", icon: <HelpCircle size={18} strokeWidth={1.5} />, href: "/help" },
+  ]
+
+  const expanded = isMobile ? mobileOpen : isOpen
+
+  const closeMobile = () => {
+    setMobileOpen(false)
+    setIsOpen(false)
   }
 
-  const navItems = [
-    { id: "upload", label: "Analyze Resume", icon: <FileText className="w-5 h-5" />, href: "/upload-resume" },
-    { id: "profiles", label: "My Profiles", icon: <User className="w-5 h-5" />, href: "/profiles" },
-    { id: "keywords", label: "Keyword Matcher", icon: <Search className="w-5 h-5" />, href: "/keyword-matcher" },
-    { id: "jobs", label: "Job Management", icon: <Briefcase className="w-5 h-5" />, href: "/job" },
-    { id: "vendors", label: "Vendor Management", icon: <Building className="w-5 h-5" />, href: "/vendor" },
-  ]
+  const renderNav = (items: NavItem[]) => (
+    <nav className="flex flex-col gap-0.5">
+      {items.map((item) => {
+        const active = activeItem === item.id
+        return (
+          <Link
+            key={item.id}
+            href={item.href}
+            title={expanded ? undefined : item.label}
+            className={`relative flex h-9 items-center rounded-lg transition-colors ${
+              expanded ? "gap-2.5 px-2.5" : "justify-center"
+            } ${active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+            onClick={() => {
+              setActiveItem(item.id)
+              if (isMobile) closeMobile()
+            }}
+          >
+            {active && <span className="absolute left-0 h-4 w-0.5 rounded-full bg-accent" aria-hidden />}
+            <span className="flex-shrink-0">{item.icon}</span>
+            {expanded && <span className="truncate text-sm">{item.label}</span>}
+          </Link>
+        )
+      })}
+    </nav>
+  )
 
-  const adminNavItems = [
-    {
-      id: "admin",
-      label: "Admin Dashboard",
-      icon: <Shield className="w-5 h-5" />,
-      href: "/admin",
-      adminOnly: true,
-    },
-    {
-      id: "admin-access",
-      label: "Admin Access",
-      icon: <Key className="w-5 h-5" />,
-      href: "/admin-access",
-      adminOnly: false,
-    },
-    // Add more admin-only navigation items here
-  ]
-
-  const secondaryNavItems = [
-    { id: "settings", label: "Settings", icon: <Settings className="w-5 h-5" />, href: "/settings" },
-    { id: "help", label: "Help & Support", icon: <HelpCircle className="w-5 h-5" />, href: "/help" },
-  ]
+  const SectionLabel = ({ children }: { children: React.ReactNode }) =>
+    expanded ? (
+      <div className="px-2.5 pb-1.5 pt-5 text-[11px] font-medium text-muted-foreground">{children}</div>
+    ) : (
+      <div className="mx-2 my-3 border-t border-border" />
+    )
 
   return (
     <>
-      {/* Backdrop for mobile */}
-      {isMobile && isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-foreground/20 backdrop-blur-sm z-40"
-          onClick={() => setIsOpen(false)}
-        />
+      {isMobile && mobileOpen && (
+        <div className="fixed inset-0 z-40 bg-foreground/20" onClick={closeMobile} aria-hidden />
       )}
 
-      <motion.aside
-        variants={isMobile ? { open: sidebarVariants.mobile, closed: sidebarVariants.mobile } : sidebarVariants}
-        initial={false}
-        animate={isMobile ? (isOpen ? "open" : "closed") : isOpen ? "expanded" : "collapsed"}
-        className="bg-background border-r border-primary/10 fixed top-0 bottom-0 left-0 z-50 overflow-hidden flex flex-col"
-        style={{ boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)" }}
+      {isMobile && !mobileOpen && (
+        <button
+          onClick={() => setMobileOpen(true)}
+          className="fixed bottom-4 left-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
+          aria-label="Open menu"
+        >
+          <Menu size={18} strokeWidth={1.5} />
+        </button>
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col overflow-hidden border-r border-border bg-card ${
+          isMobile
+            ? `w-64 transition-transform duration-200 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`
+            : isOpen
+              ? "w-64"
+              : "w-[4.5rem]"
+        }`}
       >
-        <div className="flex flex-col h-full">
-          {/* Sidebar Header */}
-          <div className="p-4 border-b border-primary/10 flex items-center justify-between">
-            <div className="flex items-center min-w-0">
-              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center mr-3 shadow-md flex-shrink-0">
-                <Upload className="w-6 h-6 text-primary-foreground" />
-              </div>
-              {(isOpen || isMobile) && (
-                <span className="text-xl font-roboto font-medium whitespace-nowrap overflow-hidden">ResumeAI</span>
-              )}
-            </div>
+        {/* Brand */}
+        <div className={`flex h-14 flex-shrink-0 items-center border-b border-border ${expanded ? "justify-between px-3" : "justify-center px-2"}`}>
+          {expanded ? (
+            <Link href="/" className="flex min-w-0 items-baseline gap-2">
+              <span className="truncate text-[15px] font-medium tracking-[-0.01em]">HireNexa</span>
+              <span className="figure text-[10px] text-muted-foreground">ATS</span>
+            </Link>
+          ) : (
+            <span className="figure text-[11px] text-muted-foreground">HN</span>
+          )}
 
-            {/* Toggle button inside sidebar header - only for expanded mode */}
-            {!isMobile && isOpen && (
-              <motion.button
-                onClick={() => setIsOpen(!isOpen)}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="p-1.5 rounded-md hover:bg-primary/10 transition-colors flex-shrink-0"
-                title="Collapse sidebar"
-              >
-                <ChevronLeft className="w-5 h-5 text-primary" />
-              </motion.button>
-            )}
-
-            {isMobile && (
-              <motion.button
-                onClick={() => setIsOpen(false)}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="p-1.5 rounded-md hover:bg-primary/10 transition-colors"
-              >
-                <X className="w-5 h-5 text-foreground" />
-              </motion.button>
-            )}
-          </div>
-
-          {/* Navigation */}
-          <div className="flex-1 overflow-y-auto py-6 px-2">
-            {(isOpen || isMobile) && (
-              <div className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2">Main</div>
-            )}
-            <nav className="space-y-1 mb-8">
-              {navItems.map((item) => (
-                <div
-                  key={item.id}
-                  onMouseEnter={() => setIsHovering(item.id)}
-                  onMouseLeave={() => setIsHovering(null)}
-                  className="relative"
-                >
-                  <Link
-                    href={item.href}
-                    className={`flex items-center ${isOpen || isMobile ? "px-3" : "justify-center"} py-2.5 rounded-lg transition-colors relative group ${
-                      activeItem === item.id
-                        ? "bg-primary/10 text-primary font-medium"
-                        : "text-foreground hover:bg-muted"
-                    }`}
-                    onClick={() => {
-                      setActiveItem(item.id)
-                      if (isMobile) setIsOpen(false)
-                    }}
-                  >
-                    <span className={`${isOpen || isMobile ? "mr-3" : ""} flex-shrink-0`}>{item.icon}</span>
-                    {(isOpen || isMobile) && <span className="whitespace-nowrap">{item.label}</span>}
-                    {activeItem === item.id && (
-                      <motion.div
-                        layoutId="activeIndicator"
-                        className="absolute left-0 w-1 h-6 bg-primary rounded-r-full"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.2 }}
-                      />
-                    )}
-                  </Link>
-
-                  {/* Tooltip for collapsed mode */}
-                  {!isOpen && !isMobile && isHovering === item.id && (
-                    <div className="absolute left-full top-1/2 transform -translate-y-1/2 ml-2 bg-foreground text-background text-xs py-1 px-2 rounded shadow-lg z-50 whitespace-nowrap">
-                      {item.label}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </nav>
-
-            {isAdmin && (
-              <>
-                {(isOpen || isMobile) && (
-                  <div className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2">
-                    Admin
-                  </div>
-                )}
-                <nav className="space-y-1 mb-8">
-                  {adminNavItems.map((item) => (
-                    <div
-                      key={item.id}
-                      onMouseEnter={() => setIsHovering(item.id)}
-                      onMouseLeave={() => setIsHovering(null)}
-                      className="relative"
-                    >
-                      <Link
-                        href={item.href}
-                        className={`flex items-center ${isOpen || isMobile ? "px-3" : "justify-center"} py-2.5 rounded-lg transition-colors relative group ${
-                          activeItem === item.id
-                            ? "bg-primary/10 text-primary font-medium"
-                            : "text-foreground hover:bg-muted"
-                        }`}
-                        onClick={() => {
-                          setActiveItem(item.id)
-                          if (isMobile) setIsOpen(false)
-                        }}
-                      >
-                        <span className={`${isOpen || isMobile ? "mr-3" : ""} flex-shrink-0`}>{item.icon}</span>
-                        {(isOpen || isMobile) && <span className="whitespace-nowrap">{item.label}</span>}
-                        {activeItem === item.id && (
-                          <motion.div
-                            layoutId="activeIndicator"
-                            className="absolute left-0 w-1 h-6 bg-primary rounded-r-full"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.2 }}
-                          />
-                        )}
-                      </Link>
-
-                      {/* Tooltip for collapsed mode */}
-                      {!isOpen && !isMobile && isHovering === item.id && (
-                        <div className="absolute left-full top-1/2 transform -translate-y-1/2 ml-2 bg-foreground text-background text-xs py-1 px-2 rounded shadow-lg z-50 whitespace-nowrap">
-                          {item.label}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </nav>
-              </>
-            )}
-
-            {(isOpen || isMobile) && (
-              <div className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2">
-                Account
-              </div>
-            )}
-            <nav className="space-y-1">
-              {secondaryNavItems.map((item) => (
-                <div
-                  key={item.id}
-                  onMouseEnter={() => setIsHovering(item.id)}
-                  onMouseLeave={() => setIsHovering(null)}
-                  className="relative"
-                >
-                  <Link
-                    href={item.href}
-                    className={`flex items-center ${isOpen || isMobile ? "px-3" : "justify-center"} py-2.5 rounded-lg transition-colors ${
-                      activeItem === item.id
-                        ? "bg-primary/10 text-primary font-medium"
-                        : "text-foreground hover:bg-muted"
-                    }`}
-                    onClick={() => {
-                      setActiveItem(item.id)
-                      if (isMobile) setIsOpen(false)
-                    }}
-                  >
-                    <span className={`${isOpen || isMobile ? "mr-3" : ""} flex-shrink-0`}>{item.icon}</span>
-                    {(isOpen || isMobile) && <span className="whitespace-nowrap">{item.label}</span>}
-                  </Link>
-
-                  {/* Tooltip for collapsed mode */}
-                  {!isOpen && !isMobile && isHovering === item.id && (
-                    <div className="absolute left-full top-1/2 transform -translate-y-1/2 ml-2 bg-foreground text-background text-xs py-1 px-2 rounded shadow-lg z-50 whitespace-nowrap">
-                      {item.label}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </nav>
-          </div>
-
-          {/* User Profile */}
-          <div className="p-4 border-t border-primary/10">
-            <div className="flex items-center">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3 flex-shrink-0">
-                <User className="w-5 h-5 text-primary" />
-              </div>
-              {(isOpen || isMobile) && (
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">{profile?.name || "Loading..."}</div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    {profile?.email || user?.email || "Loading..."}
-                  </div>
-                </div>
-              )}
-              <motion.button
-                className="p-1.5 rounded-md hover:bg-muted transition-colors flex-shrink-0"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                <LogOut className="w-4 h-4 text-muted-foreground" />
-              </motion.button>
-            </div>
-          </div>
-
-          {/* Expand button at bottom for collapsed mode */}
-          {!isMobile && !isOpen && (
-            <div className="p-2 border-t border-primary/10 flex justify-center">
-              <motion.button
-                onClick={() => setIsOpen(true)}
-                className="p-2 rounded-md bg-primary/10 hover:bg-primary/20 transition-colors w-full flex justify-center"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                title="Expand sidebar"
-              >
-                <ArrowRightToLine className="w-5 h-5 text-primary" />
-              </motion.button>
-            </div>
+          {isMobile ? (
+            <button
+              onClick={closeMobile}
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Close menu"
+            >
+              <X size={18} strokeWidth={1.5} />
+            </button>
+          ) : (
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+            >
+              {isOpen ? <ChevronLeft size={18} strokeWidth={1.5} /> : <ChevronRight size={18} strokeWidth={1.5} />}
+            </button>
           )}
         </div>
-      </motion.aside>
+
+        {/* Navigation */}
+        <div className={`flex-1 overflow-y-auto pb-6 ${expanded ? "px-2" : "px-2"}`}>
+          {!expanded && <div className="h-3" />}
+          <SectionLabel>Workspace</SectionLabel>
+          {renderNav(navItems)}
+          {isAdmin && (
+            <>
+              <SectionLabel>Admin</SectionLabel>
+              {renderNav(adminNavItems)}
+            </>
+          )}
+          <SectionLabel>Account</SectionLabel>
+          {renderNav(secondaryNavItems)}
+        </div>
+
+        {/* User */}
+        <div className="flex flex-shrink-0 items-center gap-2.5 border-t border-border p-3">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+            <User size={16} strokeWidth={1.5} />
+          </div>
+          {expanded && (
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium">{profile?.name || "Loading..."}</div>
+              <div className="truncate text-xs text-muted-foreground">{profile?.email || user?.email || "Loading..."}</div>
+            </div>
+          )}
+          {expanded && (
+            <button
+              className="flex-shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Sign out"
+            >
+              <LogOut size={16} strokeWidth={1.5} />
+            </button>
+          )}
+        </div>
+      </aside>
     </>
   )
 }
-

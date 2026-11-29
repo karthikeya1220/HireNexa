@@ -283,21 +283,21 @@ export function CandidateDetailsSheet({
               {/* Match Score */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-lg">Evaluation Score</h3>
+                  <h3 className="font-medium text-lg">Evaluation Score</h3>
                   <Badge variant="outline" className="text-xs font-mono">
                     HackerRank Rubric Model
                   </Badge>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="text-4xl font-bold text-primary">{candidate.matchAnalysis.matchPercentage}%</div>
+                  <div className="figure text-4xl" style={{ color: "hsl(var(--accent))" }}>{candidate.matchAnalysis.matchPercentage}%</div>
                   <div className="flex-1">
                     <Progress value={candidate.matchAnalysis.matchPercentage} className="h-2 mb-2" />
                     <div className="flex justify-between text-sm">
-                      <span className={candidate.matchAnalysis.experienceMatch ? "text-green-600 dark:text-green-400" : "text-yellow-600 dark:text-yellow-400"}>
+                      <span className={candidate.matchAnalysis.experienceMatch ? "text-[color:hsl(var(--positive))]" : "text-[color:hsl(var(--warning))]"}>
                         <Briefcase className="w-3.5 h-3.5 inline mr-1" />
                         Experience: {candidate.matchAnalysis.experienceMatch ? "Match" : "Partial"}
                       </span>
-                      <span className={candidate.matchAnalysis.educationMatch ? "text-green-600 dark:text-green-400" : "text-yellow-600 dark:text-yellow-400"}>
+                      <span className={candidate.matchAnalysis.educationMatch ? "text-[color:hsl(var(--positive))]" : "text-[color:hsl(var(--warning))]"}>
                         <GraduationCap className="w-3.5 h-3.5 inline mr-1" />
                         Education: {candidate.matchAnalysis.educationMatch ? "Match" : "Partial"}
                       </span>
@@ -312,7 +312,7 @@ export function CandidateDetailsSheet({
                   <Separator />
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-base flex items-center gap-1.5">
+                      <h3 className="font-medium text-base flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-primary" />
                         Evidence-Backed Rubric Breakdown
                       </h3>
@@ -322,7 +322,7 @@ export function CandidateDetailsSheet({
                         <div key={idx} className="bg-muted/40 p-3 rounded-lg border text-sm space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="font-medium text-foreground">{cat.label}</span>
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
+                            <span className="text-xs font-medium px-2 py-0.5 rounded bg-primary/10 text-primary">
                               {cat.score} / {cat.maxScore} pts
                             </span>
                           </div>
@@ -340,13 +340,13 @@ export function CandidateDetailsSheet({
               {/* Bonus Signals */}
               {candidate.matchAnalysis.bonuses && candidate.matchAnalysis.bonuses.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                    <Flame className="w-3.5 h-3.5 text-orange-500" />
+                  <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                    <Flame className="w-3.5 h-3.5 text-[color:hsl(var(--warning))]" />
                     Special Bonus Points Awarded
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {candidate.matchAnalysis.bonuses.map((b, idx) => (
-                      <Badge key={idx} variant="secondary" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 py-1">
+                      <Badge key={idx} variant="secondary" className="border border-border text-muted-foreground py-1">
                         +{b.points} pts: {b.label} ({b.reason})
                       </Badge>
                     ))}
@@ -357,7 +357,7 @@ export function CandidateDetailsSheet({
               {/* Risk Flags / Missing Requirements */}
               {candidate.matchAnalysis.flagsOrGaps && candidate.matchAnalysis.flagsOrGaps.length > 0 && (
                 <div className="space-y-2 bg-destructive/5 p-3 rounded-lg border border-destructive/20">
-                  <h4 className="text-xs font-semibold text-destructive uppercase tracking-wider flex items-center gap-1">
+                  <h4 className="text-xs font-medium text-destructive flex items-center gap-1">
                     <ShieldAlert className="w-3.5 h-3.5 text-destructive" />
                     Screening Risks & Missing Signals
                   </h4>
@@ -377,7 +377,7 @@ export function CandidateDetailsSheet({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <Github className="w-4 h-4 text-foreground" />
-                        <span className="font-semibold text-sm">GitHub Telemetry</span>
+                        <span className="font-medium text-sm">GitHub Telemetry</span>
                         <a
                           href={candidate.matchAnalysis.githubEnrichment.profileUrl}
                           target="_blank"
@@ -419,7 +419,7 @@ export function CandidateDetailsSheet({
                               <div className="flex items-center justify-between font-medium text-primary">
                                 <span className="truncate">{repo.name}</span>
                                 <div className="flex items-center gap-1 text-muted-foreground text-[10px]">
-                                  <Star className="w-2.5 h-2.5 text-yellow-500 fill-yellow-500" />
+                                  <Star className="w-2.5 h-2.5 text-[color:hsl(var(--warning))]" />
                                   {repo.stars}
                                 </div>
                               </div>
@@ -441,13 +441,13 @@ export function CandidateDetailsSheet({
 
               {/* Matching Skills */}
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg">Matching Skills</h3>
+                <h3 className="font-medium text-lg">Matching Skills</h3>
                 <div className="flex flex-wrap gap-2">
                   {candidate.matchAnalysis.matchingSkills.map((skill, index) => (
                     <Badge
                       key={index}
                       variant="secondary"
-                      className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"
+                      className="border border-border text-[color:hsl(var(--positive))]"
                     >
                       {skill}
                     </Badge>
@@ -460,7 +460,7 @@ export function CandidateDetailsSheet({
                 <>
                   <Separator />
                   <div className="space-y-2">
-                    <h3 className="font-semibold text-lg text-yellow-600">Missing Requirements</h3>
+                    <h3 className="font-medium text-lg text-[color:hsl(var(--warning))]">Missing Requirements</h3>
                     <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
                       {candidate.matchAnalysis.missingRequirements.map((req, index) => (
                         <li key={index}>{req}</li>
@@ -474,7 +474,7 @@ export function CandidateDetailsSheet({
 
               {/* Education Summary */}
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg">Education</h3>
+                <h3 className="font-medium text-lg">Education</h3>
                 <div className="space-y-2">
                   {candidate.analysis.education_details.map((edu, index) => (
                     <div key={index} className="flex items-start gap-3">
@@ -496,7 +496,7 @@ export function CandidateDetailsSheet({
 
               {/* Work Experience Summary */}
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg">Recent Experience</h3>
+                <h3 className="font-medium text-lg">Recent Experience</h3>
                 <div className="space-y-3">
                   {candidate.analysis.work_experience_details.slice(0, 2).map((exp, index) => (
                     <div key={index} className="flex items-start gap-3">
@@ -540,7 +540,7 @@ export function CandidateDetailsSheet({
             <TabsContent value="experience" className="mt-0 space-y-6">
               {/* Work Experience */}
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg">Work Experience</h3>
+                <h3 className="font-medium text-lg">Work Experience</h3>
                 <div className="space-y-6">
                   {candidate.analysis.work_experience_details.map((exp, index) => (
                     <div
@@ -589,7 +589,7 @@ export function CandidateDetailsSheet({
 
               {/* Education */}
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg">Education</h3>
+                <h3 className="font-medium text-lg">Education</h3>
                 <div className="space-y-4">
                   {candidate.analysis.education_details.map((edu, index) => (
                     <div
@@ -612,7 +612,7 @@ export function CandidateDetailsSheet({
             <TabsContent value="tracking" className="mt-0 space-y-6">
               {/* Update Status */}
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg">Update Status</h3>
+                <h3 className="font-medium text-lg">Update Status</h3>
                 <div className="space-y-2">
                   <StatusButton
                     status="shortlisted"
@@ -667,7 +667,7 @@ export function CandidateDetailsSheet({
               {/* Tracking Information */}
               {candidate?.tracking && (
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-lg">Status Information</h3>
+                  <h3 className="font-medium text-lg">Status Information</h3>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between bg-muted/30 p-3 rounded-md">
                       <span className="text-sm font-medium">Current Status:</span>
@@ -686,14 +686,14 @@ export function CandidateDetailsSheet({
 
                     {candidate.tracking.rateConfirmed && (
                       <div className="flex items-center gap-2 text-sm">
-                        <Award className="w-4 h-4 text-yellow-500" />
+                        <Award className="w-4 h-4 text-[color:hsl(var(--warning))]" />
                         Rate: <span className="font-medium">${candidate.tracking.rateConfirmed}/hr</span>
                       </div>
                     )}
 
                     {candidate.tracking.interviewDate && (
                       <div className="flex items-center gap-2 text-sm">
-                        <Calendar className="w-4 h-4 text-blue-500" />
+                        <Calendar className="w-4 h-4 text-muted-foreground" />
                         Interview:{" "}
                         <span className="font-medium">{format(new Date(candidate.tracking.interviewDate), "PPp")}</span>
                       </div>
@@ -713,7 +713,7 @@ export function CandidateDetailsSheet({
 
               {/* Candidate Actions */}
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg">Actions</h3>
+                <h3 className="font-medium text-lg">Actions</h3>
                 <CandidateActions candidate={candidate} jobId={jobId} onUpdate={onUpdate} />
               </div>
             </TabsContent>

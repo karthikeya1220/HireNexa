@@ -28,14 +28,14 @@ export function FilterSection({ title, items, selected, onToggle, icon }: Filter
       >
         <div className="flex items-center gap-2">
           {icon}
-          <h3 className="font-semibold text-sm text-violet-700 dark:text-violet-300 uppercase tracking-wide group-hover:text-violet-900 dark:group-hover:text-violet-100 transition-colors">
+          <h3 className="text-sm font-medium text-foreground transition-colors group-hover:text-foreground">
             {title}
           </h3>
         </div>
         {isExpanded ? (
-          <ChevronUp className="w-4 h-4 text-violet-500 group-hover:text-violet-700 dark:group-hover:text-violet-300 transition-colors" />
+          <ChevronUp size={16} strokeWidth={1.5} className="text-muted-foreground" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-violet-500 group-hover:text-violet-700 dark:group-hover:text-violet-300 transition-colors" />
+          <ChevronDown size={16} strokeWidth={1.5} className="text-muted-foreground" />
         )}
       </div>
 
@@ -49,19 +49,18 @@ export function FilterSection({ title, items, selected, onToggle, icon }: Filter
                     id={`${title}-${item}`}
                     checked={selected.includes(item)}
                     onCheckedChange={() => onToggle(item)}
-                    className="data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600 border-violet-200 dark:border-violet-800"
+                    className="data-[state=checked]:border-primary data-[state=checked]:bg-primary"
                   />
                   <label
                     htmlFor={`${title}-${item}`}
-                    className="text-sm leading-none peer-disabled:cursor-not-allowed 
-                      peer-disabled:opacity-70 cursor-pointer group-hover:text-violet-700 dark:group-hover:text-violet-300 transition-colors"
+                    className="cursor-pointer text-[13px] leading-none text-muted-foreground transition-colors group-hover:text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
                     {item}
                   </label>
                 </div>
               ))
             ) : (
-              <div className="text-sm text-muted-foreground italic">No {title.toLowerCase()} found</div>
+              <div className="text-sm text-muted-foreground">No {title.toLowerCase()} found</div>
             )}
           </div>
 
@@ -71,7 +70,7 @@ export function FilterSection({ title, items, selected, onToggle, icon }: Filter
                 e.stopPropagation()
                 setShowAll(!showAll)
               }}
-              className="text-xs text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 font-medium"
+              className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
               {showAll ? "Show less" : `Show all ${items.length} options`}
             </button>

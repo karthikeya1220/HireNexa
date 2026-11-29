@@ -3,7 +3,6 @@
 import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
 
 import { Upload, FileText, X, FileUp, CloudUpload, Clock, Trash2 } from "lucide-react"
 
@@ -13,7 +12,6 @@ import { useToast } from "@/hooks/use-toast"
 import { analyzeResume, type AnalysisResult } from "@/utils/analyze-resume"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import apiClient from "@/lib/api-client"
-import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 
@@ -63,7 +61,6 @@ export function DragDropUpload() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { user } = useAuth()
   const { toast } = useToast()
-  const { theme } = useTheme()
 
   // Resume queue state
   const [resumeQueue, setResumeQueue] = useState<ResumeQueueItem[]>([])
@@ -406,329 +403,248 @@ export function DragDropUpload() {
     return date.toLocaleDateString() + ", " + date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   }
 
+  const statusLabel: Record<string, string> = {
+    queued: "Queued",
+    uploading: "Uploading",
+    analyzing: "Analyzing",
+    success: "Complete",
+    error: "Failed",
+  }
+
   return (
     <div className="w-full">
-      <AnimatePresence mode="wait">
-        {uploadStatus === "idle" ? (
-          <motion.div
-            key="upload-area"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className={`relative overflow-hidden rounded-xl backdrop-blur-md border-2 border-dashed transition-all ${
-              isDragging
-                ? "border-violet-500 bg-violet-500/10 scale-[1.02] shadow-lg"
-                : theme === "dark"
-                  ? "border-gray-700 hover:border-violet-500/50"
-                  : "border-gray-300 hover:border-violet-500/50"
-            }`}
-            onDragEnter={handleDragEnter}
-            onDragLeave={handleDragLeave}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-          >
-            {/* Background gradient effects */}
-            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-blue-500/5 z-0"></div>
-
-            {/* Animated background circles */}
-            <div className="absolute top-10 left-10 w-32 h-32 bg-violet-500/10 rounded-full filter blur-3xl opacity-30 animate-pulse-slow"></div>
-            <div className="absolute bottom-10 right-10 w-32 h-32 bg-blue-500/10 rounded-full filter blur-3xl opacity-30 animate-pulse-slow delay-1000"></div>
-
-            <div className="relative z-10 py-12 px-6 flex flex-col items-center justify-center">
-              <motion.div
-                className="w-24 h-24 bg-gradient-to-br from-violet-500/20 to-blue-500/20 rounded-full flex items-center justify-center mb-6 shadow-lg"
-                animate={{
-                  y: isDragging ? [-10, -5, -10] : [0, -5, 0],
-                  boxShadow: isDragging
-                    ? [
-                        "0px 0px 0px rgba(139, 92, 246, 0.3)",
-                        "0px 20px 30px rgba(139, 92, 246, 0.3)",
-                        "0px 0px 0px rgba(139, 92, 246, 0.3)",
-                      ]
-                    : [
-                        "0px 0px 0px rgba(139, 92, 246, 0.2)",
-                        "0px 10px 20px rgba(139, 92, 246, 0.2)",
-                        "0px 0px 0px rgba(139, 92, 246, 0.2)",
-                      ],
-                }}
-                transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, repeatType: "reverse" }}
-              >
-                <CloudUpload className="w-12 h-12 text-violet-500" />
-              </motion.div>
-
-              <motion.h3
-                className="text-2xl font-bold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-violet-500 to-blue-500"
-                animate={{ scale: isDragging ? 1.05 : 1 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                {isDragging ? "Drop to Upload" : "Upload Multiple Resumes"}
-              </motion.h3>
-
-              <p className="text-muted-foreground text-center mb-6 max-w-md">
-                Drag and drop multiple resume files here, or click to browse. We&apos;ll analyze them against ATS systems and
-                provide detailed feedback.
-              </p>
-
-              <div className="mb-6 w-full max-w-md bg-background/50 backdrop-blur-sm rounded-lg p-4 border border-border">
-                <label className="text-sm font-medium mb-2 block">Select Vendor (Optional)</label>
-                <Select value={selectedVendor} onValueChange={setSelectedVendor} disabled={isLoadingVendors}>
-                  <SelectTrigger className="w-full bg-background/70 border-violet-500/20 focus:ring-violet-500/30 focus:border-violet-500">
-                    <SelectValue placeholder={isLoadingVendors ? "Loading vendors..." : "Choose a vendor"} />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[300px]">
-                    <SelectItem value="no-vendor">No Vendor</SelectItem>
-                    {vendors.map((vendor) => (
-                      <SelectItem key={vendor._id} value={vendor._id}>
-                        <div className="flex flex-col">
-                          <span>{vendor.name}</span>
-                          {vendor.state && vendor.country && (
-                            <span className="text-xs text-muted-foreground">
-                              {vendor.state}, {vendor.country}
-                            </span>
-                          )}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-4">
-                <motion.div className="relative" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                  <input
-                    type="file"
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    onChange={handleFileInputChange}
-                    accept=".pdf,.docx,.doc"
-                    ref={fileInputRef}
-                    multiple
-                  />
-                  <button className="px-6 py-3 rounded-lg bg-gradient-to-r from-violet-500 to-blue-500 text-white font-medium shadow-lg hover:shadow-xl transition-all flex items-center gap-2">
-                    <FileUp className="w-5 h-5" />
-                    Browse Files
-                  </button>
-                </motion.div>
-
-                <p className="text-xs text-muted-foreground">Supported formats: PDF, DOCX, DOC</p>
-              </div>
+      {uploadStatus === "idle" ? (
+        <div
+          className={`rounded-xl border-2 border-dashed bg-card transition-colors ${
+            isDragging ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/40"
+          }`}
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+        >
+          <div className="flex flex-col items-center justify-center px-6 py-12">
+            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <CloudUpload size={24} strokeWidth={1.5} />
             </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="upload-status"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="relative overflow-hidden rounded-xl backdrop-blur-md border border-violet-500/20 shadow-lg"
-          >
-            {/* Background gradient effects */}
-            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-blue-500/5 z-0"></div>
 
-            {/* Upload Progress Section */}
-            <div className="relative z-10 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center space-x-4">
-                  <div className="relative w-12 h-12 rounded-lg bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center shadow-md">
-                    <motion.div
-                      className="absolute inset-0 rounded-lg"
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-                    >
-                      <div className="h-full w-full rounded-lg border-t-2 border-r-2 border-violet-500" />
-                    </motion.div>
-                    <FileText className="w-6 h-6 text-violet-500" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lg">Processing Resumes</h3>
-                    <div className="flex items-center text-sm text-muted-foreground">
-                      <span>
-                        {processedCount} of {totalToProcess} complete
-                      </span>
-                    </div>
-                  </div>
-                </div>
+            <h3 className="mb-1 text-lg font-medium">
+              {isDragging ? "Drop to upload" : "Upload resumes"}
+            </h3>
 
-                <div className="flex items-center gap-2">
-                  <motion.button
-                    onClick={() => {
-                      fileInputRef.current?.click()
-                    }}
-                    className="p-2 rounded-full hover:bg-muted/80 transition-colors"
-                    whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.1)" }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    <Upload className="w-5 h-5" />
-                  </motion.button>
-                  <motion.button
-                    onClick={resetQueue}
-                    className="p-2 rounded-full hover:bg-muted/80 transition-colors"
-                    whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.1)" }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    <X className="w-5 h-5" />
-                  </motion.button>
-                </div>
-              </div>
+            <p className="mb-6 max-w-md text-center text-sm text-muted-foreground">
+              Drag files here or browse. Each one is parsed and scored against the job it was uploaded for.
+            </p>
 
-              {/* Overall Progress */}
-              <div className="mb-6">
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="font-medium">Overall Progress</span>
-                  <span className="font-medium">
-                    {totalToProcess > 0 ? Math.round((processedCount / totalToProcess) * 100) : 0}%
-                  </span>
-                </div>
-                <Progress value={totalToProcess > 0 ? (processedCount / totalToProcess) * 100 : 0} className="h-3" />
-              </div>
-
-              {/* Resume Queue */}
-              <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
-                <h4 className="font-semibold text-md mb-2">Upload Queue</h4>
-
-                {resumeQueue.length === 0 ? (
-                  <div className="text-center py-6 text-muted-foreground">
-                    No resumes in queue. Add files to begin processing.
-                  </div>
-                ) : (
-                  resumeQueue.map((item) => (
-                    <div
-                      key={item.id}
-                      className={`p-4 rounded-lg border ${
-                        item.status === "success"
-                          ? "bg-green-500/10 border-green-500/20"
-                          : item.status === "error"
-                            ? "bg-red-500/10 border-red-500/20"
-                            : "bg-background/50 border-violet-500/20"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex items-center">
-                          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mr-3">
-                            <FileText className="w-5 h-5 text-primary" />
-                          </div>
-                          <div>
-                            <h3 className="font-medium">{item.file.name}</h3>
-                            <div className="flex items-center text-xs text-muted-foreground">
-                              <Clock className="w-3 h-3 mr-1" />
-                              <span>{formatDate(item.uploadedAt)}</span>
-                              <span className="mx-2">•</span>
-                              <span>{formatFileSize(item.file.size)}</span>
-                              {item.vendorName && (
-                                <>
-                                  <span className="mx-2">•</span>
-                                  <span>Vendor: {item.vendorName}</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Status indicator */}
-                        <div className="flex items-center">
-                          {item.status === "queued" && (
-                            <span className="text-xs bg-muted px-2 py-1 rounded-full">Queued</span>
-                          )}
-                          {item.status === "uploading" && (
-                            <span className="text-xs bg-blue-500/20 text-blue-500 px-2 py-1 rounded-full">
-                              Uploading
-                            </span>
-                          )}
-                          {item.status === "analyzing" && (
-                            <span className="text-xs bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded-full">
-                              Analyzing
-                            </span>
-                          )}
-                          {item.status === "success" && (
-                            <span className="text-xs bg-green-500/20 text-green-500 px-2 py-1 rounded-full">
-                              Complete
-                            </span>
-                          )}
-                          {item.status === "error" && (
-                            <span className="text-xs bg-red-500/20 text-red-500 px-2 py-1 rounded-full">Failed</span>
-                          )}
-
-                          {(item.status === "queued" || item.status === "error") && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="ml-2 h-6 w-6"
-                              onClick={() => removeFromQueue(item.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
+            <div className="mb-6 w-full max-w-sm">
+              <label className="mb-1.5 block text-[13px] font-medium">Vendor</label>
+              <Select value={selectedVendor} onValueChange={setSelectedVendor} disabled={isLoadingVendors}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={isLoadingVendors ? "Loading vendors" : "No vendor"} />
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px]">
+                  <SelectItem value="no-vendor">No vendor</SelectItem>
+                  {vendors.map((vendor) => (
+                    <SelectItem key={vendor._id} value={vendor._id}>
+                      <div className="flex flex-col">
+                        <span>{vendor.name}</span>
+                        {vendor.state && vendor.country && (
+                          <span className="text-xs text-muted-foreground">
+                            {vendor.state}, {vendor.country}
+                          </span>
+                        )}
                       </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-                      {/* Progress bar for uploading/analyzing */}
-                      {(item.status === "uploading" || item.status === "analyzing") && (
-                        <div className="mt-2">
-                          <Progress value={item.progress} className="h-2" />
-                          <div className="flex justify-between text-xs mt-1">
-                            <span>{item.status === "uploading" ? "Uploading..." : "Analyzing..."}</span>
-                            <span>{Math.round(item.progress)}%</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Error message */}
-                      {item.status === "error" && item.errorMessage && (
-                        <div className="mt-2 text-sm text-red-500 bg-red-500/10 p-2 rounded">{item.errorMessage}</div>
-                      )}
-
-                      {/* Success info */}
-                      {item.status === "success" && item.result && (
-                        <div className="mt-2 bg-green-500/10 p-2 rounded">
-                          <div className="text-sm font-medium">Analysis Complete</div>
-                          <div className="text-xs mt-1">
-                            {item.result.name && (
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">Name:</span>
-                                <span className="font-medium">{item.result.name}</span>
-                              </div>
-                            )}
-                            {item.result.skills && item.result.skills.length > 0 && (
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">Skills:</span>
-                                <span className="font-medium">
-                                  {item.result.skills.slice(0, 3).join(", ")}
-                                  {item.result.skills.length > 3 ? "..." : ""}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* Add more files button */}
-              <div className="mt-6 flex justify-center">
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
+              <div className="relative">
                 <input
                   type="file"
-                  className="hidden"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   onChange={handleFileInputChange}
                   accept=".pdf,.docx,.doc"
                   ref={fileInputRef}
                   multiple
                 />
-                <Button
+                <button className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                  <FileUp size={16} strokeWidth={1.5} />
+                  Browse files
+                </button>
+              </div>
+
+              <p className="figure text-xs text-muted-foreground">PDF, DOCX, DOC</p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border bg-card">
+          <div className="p-5">
+            <div className="mb-5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <FileText size={16} strokeWidth={1.5} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium">Processing resumes</h3>
+                  <p className="figure text-xs text-muted-foreground">
+                    {processedCount} of {totalToProcess} complete
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="bg-gradient-to-r from-violet-500 to-blue-500 text-white"
+                  className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  aria-label="Add files"
                 >
-                  <Upload className="w-4 h-4 mr-2" />
-                  Add More Files
-                </Button>
+                  <Upload size={16} strokeWidth={1.5} />
+                </button>
+                <button
+                  onClick={resetQueue}
+                  className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  aria-label="Close"
+                >
+                  <X size={16} strokeWidth={1.5} />
+                </button>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+            <div className="mb-5">
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">Overall progress</span>
+                <span className="figure">{totalToProcess > 0 ? Math.round((processedCount / totalToProcess) * 100) : 0}%</span>
+              </div>
+              <Progress value={totalToProcess > 0 ? (processedCount / totalToProcess) * 100 : 0} className="h-1" />
+            </div>
+
+            <h4 className="mb-2 text-xs text-muted-foreground">Queue</h4>
+
+            <div className="max-h-[400px] space-y-2 overflow-y-auto pr-1">
+              {resumeQueue.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-border py-6 text-center text-sm text-muted-foreground">
+                  No resumes in queue
+                </div>
+              ) : (
+                resumeQueue.map((item) => (
+                  <div key={item.id} className="rounded-lg border border-border p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center">
+                        <div className="mr-3 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                          <FileText size={15} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="truncate text-[13px] font-medium">{item.file.name}</h3>
+                          <div className="flex items-center text-xs text-muted-foreground">
+                            <Clock size={11} strokeWidth={1.5} className="mr-1" />
+                            <span className="figure">{formatDate(item.uploadedAt)}</span>
+                            <span className="mx-1.5">·</span>
+                            <span className="figure">{formatFileSize(item.file.size)}</span>
+                            {item.vendorName && (
+                              <>
+                                <span className="mx-1.5">·</span>
+                                <span className="truncate">{item.vendorName}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-shrink-0 items-center gap-1.5">
+                        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{
+                              backgroundColor:
+                                item.status === "success"
+                                  ? "hsl(var(--positive))"
+                                  : item.status === "error"
+                                    ? "hsl(var(--destructive))"
+                                    : item.status === "analyzing"
+                                      ? "hsl(var(--warning))"
+                                      : "hsl(var(--muted-foreground))",
+                            }}
+                            aria-hidden
+                          />
+                          {statusLabel[item.status]}
+                        </span>
+
+                        {(item.status === "queued" || item.status === "error") && (
+                          <button
+                            className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            onClick={() => removeFromQueue(item.id)}
+                            aria-label="Remove from queue"
+                          >
+                            <Trash2 size={14} strokeWidth={1.5} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {(item.status === "uploading" || item.status === "analyzing") && (
+                      <div className="mt-2">
+                        <Progress value={item.progress} className="h-1" />
+                        <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                          <span>{item.status === "uploading" ? "Uploading" : "Analyzing"}</span>
+                          <span className="figure">{Math.round(item.progress)}%</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {item.status === "error" && item.errorMessage && (
+                      <div className="mt-2 rounded-md bg-destructive/10 p-2 text-[13px] text-destructive">
+                        {item.errorMessage}
+                      </div>
+                    )}
+
+                    {item.status === "success" && item.result && (
+                      <div className="mt-2 rounded-md bg-muted/60 p-2 text-xs">
+                        <div className="font-medium">Analysis complete</div>
+                        <div className="mt-1 space-y-0.5 text-muted-foreground">
+                          {item.result.name && (
+                            <div className="flex justify-between gap-4">
+                              <span>Name</span>
+                              <span className="truncate text-foreground">{item.result.name}</span>
+                            </div>
+                          )}
+                          {item.result.skills && item.result.skills.length > 0 && (
+                            <div className="flex justify-between gap-4">
+                              <span>Skills</span>
+                              <span className="truncate text-foreground">
+                                {item.result.skills.slice(0, 3).join(", ")}
+                                {item.result.skills.length > 3 ? "…" : ""}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="mt-5 flex justify-center">
+              <input
+                type="file"
+                className="hidden"
+                onChange={handleFileInputChange}
+                accept=".pdf,.docx,.doc"
+                ref={fileInputRef}
+                multiple
+              />
+              <Button onClick={() => fileInputRef.current?.click()} variant="outline">
+                <Upload size={15} strokeWidth={1.5} className="mr-2" />
+                Add more files
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
-

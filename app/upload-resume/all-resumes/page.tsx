@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/context/auth-context"
 import apiClient from "@/lib/api-client"
-import { motion } from "framer-motion"
 import { RecentFileCard } from "@/components/recent-file-card"
 import { FileText } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
@@ -87,7 +86,7 @@ export default function AllResumesPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
-      <h1 className="text-3xl font-bold mb-8">All Uploaded Resumes</h1>
+      <h1 className="lp-serif mb-8 text-[28px] leading-tight">All resumes</h1>
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
@@ -97,12 +96,7 @@ export default function AllResumesPage() {
       ) : resumes.length > 0 ? (
         <div className="space-y-4">
           {resumes.map((resume, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
+            <div key={index}>
               <RecentFileCard
                 filename={resume.filename}
                 fileSize="N/A"
@@ -111,7 +105,7 @@ export default function AllResumesPage() {
                 fileType={resume.filename.toLowerCase().endsWith('.pdf') ? 'pdf' : 
                          resume.filename.toLowerCase().endsWith('.docx') ? 'docx' : 'doc'}
               />
-            </motion.div>
+            </div>
           ))}
         </div>
       ) : (

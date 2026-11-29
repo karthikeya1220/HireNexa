@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { toast } from "sonner"
@@ -177,11 +175,11 @@ export default function HighVelocityTriagePage() {
             className="h-8 gap-1 text-xs"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Pipeline
+            Back to pipeline
           </Button>
           <Separator orientation="vertical" className="h-4" />
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm truncate max-w-xs">{job?.title || "Role Triage"}</span>
+            <span className="font-medium text-sm truncate max-w-xs">{job?.title || "Role Triage"}</span>
             <Badge variant="outline" className="text-xs font-mono">
               {candidates.length > 0 ? `${currentIndex + 1} of ${candidates.length}` : "0"}
             </Badge>
@@ -231,7 +229,7 @@ export default function HighVelocityTriagePage() {
             size="sm"
             disabled={!currentCandidate || updating}
             onClick={() => advanceCandidate('shortlisted')}
-            className="h-8 gap-1 text-xs bg-emerald-600 hover:bg-emerald-700"
+            className="h-8 gap-1 text-xs "
           >
             <Check className="w-3.5 h-3.5" />
             Shortlist Candidate
@@ -243,8 +241,8 @@ export default function HighVelocityTriagePage() {
       {candidates.length === 0 ? (
         <div className="flex-1 flex items-center justify-center text-center p-8">
           <div className="max-w-md space-y-3">
-            <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
-            <h3 className="text-xl font-bold">Queue Zero Reached</h3>
+            <CheckCircle2 className="w-12 h-12 text-[color:hsl(var(--positive))] mx-auto" />
+            <h3 className="lp-serif text-xl">Queue empty</h3>
             <p className="text-sm text-muted-foreground">
               All candidate applications for this role have been reviewed!
             </p>
@@ -275,7 +273,7 @@ export default function HighVelocityTriagePage() {
                 {/* Candidate Overview Header */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-bold text-foreground truncate">
+                    <h2 className="text-xl font-medium text-foreground truncate">
                       {currentCandidate.name}
                     </h2>
                     <Badge variant="outline" className="text-xs">
@@ -293,10 +291,10 @@ export default function HighVelocityTriagePage() {
                 {/* Score & Rubric Breakdown */}
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <h3 className="text-xs font-medium text-muted-foreground">
                       HackerRank Rubric Score
                     </h3>
-                    <span className="text-2xl font-extrabold text-primary">
+                    <span className="figure text-2xl text-foreground">
                       {currentCandidate.matchAnalysis?.matchPercentage || 0}%
                     </span>
                   </div>
@@ -315,7 +313,7 @@ export default function HighVelocityTriagePage() {
                 {/* Rubric Category Scores */}
                 {currentCandidate.matchAnalysis?.categoryBreakdown?.length > 0 && (
                   <div className="space-y-2">
-                    <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <h4 className="text-xs font-medium text-foreground flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-primary" />
                       Category Breakdown & Citations
                     </h4>
@@ -324,7 +322,7 @@ export default function HighVelocityTriagePage() {
                         <div key={idx} className="p-2.5 rounded-lg border bg-muted/20 text-xs space-y-1">
                           <div className="flex justify-between font-medium">
                             <span>{cat.label}</span>
-                            <span className="text-primary font-bold">
+                            <span className="figure text-foreground">
                               {cat.score} / {cat.maxScore}
                             </span>
                           </div>
@@ -340,8 +338,8 @@ export default function HighVelocityTriagePage() {
                 {/* Bonus Signals */}
                 {currentCandidate.matchAnalysis?.bonuses?.length > 0 && (
                   <div className="space-y-1.5">
-                    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                      <Flame className="w-3.5 h-3.5 text-orange-500" />
+                    <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                      <Flame className="w-3.5 h-3.5 text-[color:hsl(var(--warning))]" />
                       Bonus Points
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
@@ -357,7 +355,7 @@ export default function HighVelocityTriagePage() {
                 {/* Screening Gaps / Risks */}
                 {currentCandidate.matchAnalysis?.flagsOrGaps?.length > 0 && (
                   <div className="p-3 rounded-lg border border-destructive/20 bg-destructive/5 space-y-1 text-xs">
-                    <h4 className="font-semibold text-destructive flex items-center gap-1">
+                    <h4 className="font-medium text-destructive flex items-center gap-1">
                       <ShieldAlert className="w-3.5 h-3.5" />
                       Risks & Missing Requirements
                     </h4>
@@ -373,7 +371,7 @@ export default function HighVelocityTriagePage() {
                 {currentCandidate.matchAnalysis?.githubEnrichment && (
                   <div className="p-3.5 rounded-lg border bg-muted/10 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold flex items-center gap-1.5">
+                      <span className="font-medium flex items-center gap-1.5">
                         <Github className="w-4 h-4" />
                         GitHub: @{currentCandidate.matchAnalysis.githubEnrichment.username}
                       </span>

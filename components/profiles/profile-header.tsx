@@ -81,18 +81,15 @@ export function ProfileHeader({ profile, onViewResume, onDownloadResume }: Profi
 
   return (
     <div className="relative">
-      {/* Decorative header background */}
-      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-r from-primary/20 to-primary/5 rounded-t-lg -z-10" />
-
-      <div className="pt-6 pb-4">
-        <Button variant="ghost" size="sm" onClick={() => router.back()} className="mb-6 hover:bg-primary/10">
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Profiles
+      <div className="pb-4 pt-6">
+        <Button variant="ghost" size="sm" onClick={() => router.back()} className="mb-6 -ml-2 text-muted-foreground">
+          <ArrowLeft size={16} strokeWidth={1.5} className="mr-2" />
+          Back to profiles
         </Button>
 
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold">{getProfileName()}</h1>
+            <h1 className="lp-serif text-[28px] leading-tight">{getProfileName()}</h1>
             {getLatestRole() && <p className="text-muted-foreground mt-1">{getLatestRole()}</p>}
 
             <div className="flex flex-wrap items-center gap-4 mt-3">
@@ -102,9 +99,9 @@ export function ProfileHeader({ profile, onViewResume, onDownloadResume }: Profi
               </div>
 
               {profile.aiAnalysis && (
-                <div className="flex items-center text-sm text-green-600 dark:text-green-500">
-                  <CheckCircle className="w-4 h-4 mr-1.5" />
-                  <span>Analysis Complete</span>
+                <div className="flex items-center text-sm" style={{ color: "hsl(var(--positive))" }}>
+                  <CheckCircle size={15} strokeWidth={1.5} className="mr-1.5" />
+                  <span>Analysis complete</span>
                 </div>
               )}
             </div>
@@ -112,13 +109,13 @@ export function ProfileHeader({ profile, onViewResume, onDownloadResume }: Profi
 
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={onViewResume}>
-              <Eye className="w-4 h-4" />
-              View Resume
+              <Eye size={16} strokeWidth={1.5} />
+              View resume
             </Button>
 
             <Button variant="default" size="sm" className="gap-1.5" onClick={onDownloadResume}>
-              <Download className="w-4 h-4" />
-              Download Resume
+              <Download size={16} strokeWidth={1.5} />
+              Download resume
             </Button>
           </div>
         </div>

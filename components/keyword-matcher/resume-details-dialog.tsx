@@ -65,7 +65,7 @@ export function ResumeDetailsDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-violet-900 dark:text-violet-100">
+          <DialogTitle className="lp-serif text-xl">
             {resume.analysis.name || "Candidate Resume"}
           </DialogTitle>
           <DialogDescription>Detailed information about this candidate&apos;s resume</DialogDescription>
@@ -75,7 +75,7 @@ export function ResumeDetailsDialog({
           {/* Profile Summary */}
           {resume.analysis.profile_summary && (
             <div>
-              <h3 className="text-lg font-semibold mb-2 text-violet-900 dark:text-violet-100">Profile Summary</h3>
+              <h3 className="mb-2 text-sm font-medium text-foreground">Profile summary</h3>
               <p className="text-muted-foreground">{resume.analysis.profile_summary}</p>
             </div>
           )}
@@ -83,18 +83,15 @@ export function ResumeDetailsDialog({
           {/* Education */}
           {resume.analysis.education_details.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold mb-3 text-violet-900 dark:text-violet-100 flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-blue-500" />
-                Education
-              </h3>
+              <h3 className="mb-3 text-sm font-medium text-foreground">Education</h3>
               <div className="space-y-4">
                 {resume.analysis.education_details.map((edu, idx) => (
                   <div
                     key={idx}
-                    className="bg-blue-50/50 dark:bg-blue-900/10 p-4 rounded-lg border border-blue-100 dark:border-blue-800/50"
+                    className="bg-muted/40 p-4 rounded-lg border border-border"
                   >
-                    <div className="font-medium text-blue-900 dark:text-blue-300">{edu.degree}</div>
-                    {edu.major && <div className="text-blue-700 dark:text-blue-400">{edu.major}</div>}
+                    <div className="font-medium text-foreground">{edu.degree}</div>
+                    {edu.major && <div className="text-muted-foreground">{edu.major}</div>}
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-2 text-sm text-muted-foreground gap-2">
                       <div>{edu.institute}</div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -121,18 +118,15 @@ export function ResumeDetailsDialog({
           {/* Work Experience */}
           {resume.analysis.work_experience_details.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold mb-3 text-violet-900 dark:text-violet-100 flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-amber-500" />
-                Work Experience
-              </h3>
+              <h3 className="mb-3 text-sm font-medium text-foreground">Work experience</h3>
               <div className="space-y-4">
                 {resume.analysis.work_experience_details.map((exp, idx) => (
                   <div
                     key={idx}
-                    className="bg-amber-50/50 dark:bg-amber-900/10 p-4 rounded-lg border border-amber-100 dark:border-amber-800/50"
+                    className="bg-muted/40 p-4 rounded-lg border border-border"
                   >
-                    <div className="font-medium text-amber-900 dark:text-amber-300">{exp.title}</div>
-                    <div className="text-amber-700 dark:text-amber-400">{exp.company}</div>
+                    <div className="font-medium text-foreground">{exp.title}</div>
+                    <div className="text-muted-foreground">{exp.company}</div>
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-2 text-sm text-muted-foreground gap-2">
                       {exp.location && (
                         <div className="flex items-center gap-1">
@@ -165,18 +159,15 @@ export function ResumeDetailsDialog({
 
           {/* Skills */}
           <div>
-            <h3 className="text-lg font-semibold mb-3 text-violet-900 dark:text-violet-100 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-violet-500" />
-              Skills
-            </h3>
+            <h3 className="mb-3 text-sm font-medium text-foreground">Skills</h3>
             <div className="flex flex-wrap gap-2">
               {resume.analysis.key_skills.map((skill, idx) => (
                 <Badge
                   key={idx}
                   className={`px-3 py-1 ${
                     isHighlighted(skill)
-                      ? "bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-300 border-violet-300 dark:border-violet-700"
-                      : "bg-gray-100 dark:bg-gray-800/40 text-gray-800 dark:text-gray-300 border-gray-200 dark:border-gray-700"
+                      ? "border-[color:hsl(var(--accent)/0.4)] bg-[color:hsl(var(--accent)/0.08)] text-foreground"
+                      : "border-border text-muted-foreground"
                   }`}
                 >
                   {skill}
@@ -186,24 +177,17 @@ export function ResumeDetailsDialog({
           </div>
 
           {/* Resume Actions */}
-          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
               Close
             </Button>
-            <Button
-              variant="outline"
-              className="border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/20"
-              onClick={() => openResumeInNewTab(resume.filelink)}
-            >
-              <Eye className="w-4 h-4 mr-2" />
-              View in New Tab
+            <Button variant="outline" onClick={() => openResumeInNewTab(resume.filelink)}>
+              <Eye size={15} strokeWidth={1.5} className="mr-2" />
+              View in new tab
             </Button>
-            <Button
-              className="bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-700 hover:to-blue-700 text-white"
-              onClick={() => onDownload(resume.filelink, resume.filename)}
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Download Resume
+            <Button onClick={() => onDownload(resume.filelink, resume.filename)}>
+              <Download size={15} strokeWidth={1.5} className="mr-2" />
+              Download resume
             </Button>
           </div>
         </div>

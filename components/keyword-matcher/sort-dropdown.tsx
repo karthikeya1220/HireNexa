@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { BarChart3 } from "lucide-react"
+import { BarChart3, Check } from "lucide-react"
 
 interface SortDropdownProps {
   sortOption: string
@@ -19,7 +19,6 @@ export function SortDropdown({
 }: SortDropdownProps) {
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -27,26 +26,23 @@ export function SortDropdown({
       }
     }
 
-    // Close on escape key press
     function handleEscapeKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setIsSortDropdownOpen(false)
       }
     }
 
-    // Only add listeners if dropdown is open
     if (isSortDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside)
       document.addEventListener("keydown", handleEscapeKey)
     }
-    
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside)
       document.removeEventListener("keydown", handleEscapeKey)
     }
   }, [isSortDropdownOpen, setIsSortDropdownOpen])
 
-  // Handle option selection
   const handleOptionSelect = (option: string) => {
     setSortOption(option)
     setIsSortDropdownOpen(false)
@@ -57,59 +53,35 @@ export function SortDropdown({
     setIsSortDropdownOpen(!isSortDropdownOpen)
   }
 
+  const options = [
+    { value: "relevance", label: "Relevance" },
+    { value: "recent", label: "Most recent" },
+    { value: "experience", label: "Experience" },
+  ]
+
+  const current = options.find((o) => o.value === sortOption)?.label
+
   return (
     <div className="relative z-20" ref={dropdownRef}>
-      <Button
-        variant="outline"
-        size="sm"
-        className="flex items-center gap-2 border-violet-200 dark:border-violet-800"
-        onClick={toggleDropdown}
-      >
-        <BarChart3 className="w-4 h-4 text-violet-500" />
-        <span>
-          Sort: {sortOption === "relevance" ? "Relevance" : sortOption === "recent" ? "Recent" : "Experience"}
-        </span>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className={`transition-transform duration-200 ${isSortDropdownOpen ? "rotate-180" : ""}`}
-        >
-          <path
-            d="M2.5 4.5L6 8L9.5 4.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+      <Button variant="outline" size="sm" className="flex items-center gap-2" onClick={toggleDropdown}>
+        <BarChart3 size={15} strokeWidth={1.5} className="text-muted-foreground" />
+        <span>Sort: {current}</span>
       </Button>
 
       {isSortDropdownOpen && (
-        <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-gray-900 rounded-md shadow-lg border border-violet-200 dark:border-violet-800 z-50 overflow-hidden">
-          <div
-            className={`px-4 py-2 cursor-pointer hover:bg-violet-50 dark:hover:bg-violet-900/20 ${sortOption === "relevance" ? "bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300" : ""}`}
-            onClick={() => handleOptionSelect("relevance")}
-          >
-            Relevance
-          </div>
-          <div
-            className={`px-4 py-2 cursor-pointer hover:bg-violet-50 dark:hover:bg-violet-900/20 ${sortOption === "recent" ? "bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300" : ""}`}
-            onClick={() => handleOptionSelect("recent")}
-          >
-            Most Recent
-          </div>
-          <div
-            className={`px-4 py-2 cursor-pointer hover:bg-violet-50 dark:hover:bg-violet-900/20 ${sortOption === "experience" ? "bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300" : ""}`}
-            onClick={() => handleOptionSelect("experience")}
-          >
-            Experience Level
-          </div>
+        <div className="absolute right-0 z-50 mt-1 w-44 overflow-hidden rounded-lg border border-border bg-popover py-1">
+          {options.map((option) => (
+            <button
+              key={option.value}
+              className="flex w-full items-center justify-between px-3 py-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              onClick={() => handleOptionSelect(option.value)}
+            >
+              {option.label}
+              {sortOption === option.value && <Check size={14} strokeWidth={1.5} />}
+            </button>
+          ))}
         </div>
       )}
     </div>
   )
 }
-

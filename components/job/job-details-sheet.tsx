@@ -202,7 +202,7 @@ export function JobDetailsSheet({
                     <div className="bg-primary/10 p-2 rounded-md">
                       <Briefcase className="h-6 w-6 text-primary" />
                     </div>
-                    <SheetTitle className="text-2xl font-bold">{job.title}</SheetTitle>
+                    <SheetTitle className="lp-serif text-2xl">{job.title}</SheetTitle>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={job.status === "active" ? "default" : "destructive"} className="ml-2">
@@ -372,7 +372,7 @@ export function JobDetailsSheet({
                 {/* Job Summary */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold">Job Summary</h3>
+                    <h3 className="text-lg font-medium">Job Summary</h3>
                     {job.deadline && (
                       <Badge variant="outline" className="flex items-center gap-1">
                         <CalendarIcon className="h-3 w-3" />
@@ -389,7 +389,7 @@ export function JobDetailsSheet({
                 {(job.working_hours || job.mode_of_work) && (
                   <>
                     <div className="space-y-4">
-                      <h3 className="text-lg font-semibold">Key Details</h3>
+                      <h3 className="text-lg font-medium">Key Details</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {job.working_hours && (
                           <div className="flex items-start gap-3">
@@ -423,7 +423,7 @@ export function JobDetailsSheet({
                 {job.skills_required && job.skills_required.length > 0 && (
                   <>
                     <div className="space-y-4">
-                      <h3 className="text-lg font-semibold">Required Skills</h3>
+                      <h3 className="text-lg font-medium">Required Skills</h3>
                       <div className="flex flex-wrap gap-2">
                         {job.skills_required.map((skill, index) => (
                           <Badge key={index} variant="secondary" className="px-3 py-1.5 rounded-full">
@@ -439,7 +439,7 @@ export function JobDetailsSheet({
                 {job.nice_to_have_skills && job.nice_to_have_skills.length > 0 && (
                   <>
                     <div className="space-y-4">
-                      <h3 className="text-lg font-semibold">Nice to Have Skills</h3>
+                      <h3 className="text-lg font-medium">Nice to Have Skills</h3>
                       <div className="flex flex-wrap gap-2">
                         {job.nice_to_have_skills.map((skill, index) => (
                           <Badge key={index} variant="outline" className="px-3 py-1.5 rounded-full">
@@ -456,7 +456,7 @@ export function JobDetailsSheet({
                 {hasApplicationData && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-semibold">Application Progress</h3>
+                      <h3 className="text-lg font-medium">Application Progress</h3>
                       <span className="text-sm text-muted-foreground">
                         {job.shortlisted} of {totalApplications} applications
                       </span>
@@ -480,7 +480,7 @@ export function JobDetailsSheet({
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
                         <FileText className="h-5 w-5 text-primary" />
-                        <h3 className="text-lg font-semibold">Requirements</h3>
+                        <h3 className="text-lg font-medium">Requirements</h3>
                       </div>
                       <ul className="space-y-2 pl-6">
                         {job.requirements.map((req, index) => (
@@ -500,7 +500,7 @@ export function JobDetailsSheet({
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
                         <Layers className="h-5 w-5 text-primary" />
-                        <h3 className="text-lg font-semibold">Key Responsibilities</h3>
+                        <h3 className="text-lg font-medium">Key Responsibilities</h3>
                       </div>
                       <ul className="space-y-2 pl-6">
                         {job.key_responsibilities.map((resp, index) => (
@@ -520,7 +520,7 @@ export function JobDetailsSheet({
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
                         <Award className="h-5 w-5 text-primary" />
-                        <h3 className="text-lg font-semibold">Benefits</h3>
+                        <h3 className="text-lg font-medium">Benefits</h3>
                       </div>
                       <ul className="space-y-2 pl-6">
                         {job.benefits.map((benefit, index) => (
@@ -540,7 +540,7 @@ export function JobDetailsSheet({
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
                         <Building className="h-5 w-5 text-primary" />
-                        <h3 className="text-lg font-semibold">About the Company</h3>
+                        <h3 className="text-lg font-medium">About the Company</h3>
                       </div>
                       <p className="text-muted-foreground whitespace-pre-wrap">{job.about_company}</p>
                     </div>
@@ -552,7 +552,7 @@ export function JobDetailsSheet({
                 <div className="space-y-4">
                   <div className="flex items-center gap-2">
                     <CalendarIcon className="h-5 w-5 text-primary" />
-                    <h3 className="text-lg font-semibold">Job Information</h3>
+                    <h3 className="text-lg font-medium">Job Information</h3>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {job.metadata?.created_by && (
@@ -588,39 +588,39 @@ export function JobDetailsSheet({
                   <div className="space-y-4">
                     <div className="flex items-center gap-2">
                       <BarChart4 className="h-5 w-5 text-primary" />
-                      <h3 className="text-lg font-semibold">Application Statistics</h3>
+                      <h3 className="text-lg font-medium">Application Statistics</h3>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <Card className="border-none shadow-none bg-muted/30">
                         <CardContent className="p-4 flex flex-col items-center justify-center">
                           <Users className="h-8 w-8 text-muted-foreground mb-2" />
-                          <p className="text-3xl font-bold">{job.total_applications || 0}</p>
+                          <p className="figure text-2xl">{job.total_applications || 0}</p>
                           <p className="text-sm text-muted-foreground">Total Applications</p>
                         </CardContent>
                       </Card>
-                      <Card className="border-none shadow-none bg-green-50 dark:bg-green-950/30">
+                      <Card className="border-none shadow-none bg-[color:hsl(var(--positive)/0.08)]">
                         <CardContent className="p-4 flex flex-col items-center justify-center">
-                          <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
-                          <p className="text-3xl font-bold text-green-700 dark:text-green-400">
+                          <CheckCircle className="h-8 w-8 text-[color:hsl(var(--positive))] mb-2" />
+                          <p className="figure text-2xl" style={{ color: "hsl(var(--positive))" }}>
                             {job.shortlisted || 0}
                           </p>
-                          <p className="text-sm text-green-700 dark:text-green-400">Shortlisted</p>
+                          <p className="text-sm text-[color:hsl(var(--positive))]">Shortlisted</p>
                         </CardContent>
                       </Card>
-                      <Card className="border-none shadow-none bg-yellow-50 dark:bg-yellow-950/30">
+                      <Card className="border-none shadow-none bg-[color:hsl(var(--warning)/0.08)]">
                         <CardContent className="p-4 flex flex-col items-center justify-center">
-                          <AlertCircle className="h-8 w-8 text-yellow-500 mb-2" />
-                          <p className="text-3xl font-bold text-yellow-700 dark:text-yellow-400">
+                          <AlertCircle className="h-8 w-8 text-[color:hsl(var(--warning))] mb-2" />
+                          <p className="figure text-2xl" style={{ color: "hsl(var(--warning))" }}>
                             {job.in_progress || 0}
                           </p>
-                          <p className="text-sm text-yellow-700 dark:text-yellow-400">In Progress</p>
+                          <p className="text-sm text-[color:hsl(var(--warning))]">In Progress</p>
                         </CardContent>
                       </Card>
-                      <Card className="border-none shadow-none bg-red-50 dark:bg-red-950/30">
+                      <Card className="border-none shadow-none bg-destructive/5">
                         <CardContent className="p-4 flex flex-col items-center justify-center">
-                          <XCircle className="h-8 w-8 text-red-500 mb-2" />
-                          <p className="text-3xl font-bold text-red-700 dark:text-red-400">{job.rejected || 0}</p>
-                          <p className="text-sm text-red-700 dark:text-red-400">Rejected</p>
+                          <XCircle className="h-8 w-8 text-destructive mb-2" />
+                          <p className="figure text-2xl text-muted-foreground">{job.rejected || 0}</p>
+                          <p className="text-sm text-destructive">Rejected</p>
                         </CardContent>
                       </Card>
                     </div>
@@ -632,7 +632,7 @@ export function JobDetailsSheet({
                   <div className="space-y-4">
                     <div className="flex items-center gap-2">
                       <Users className="h-5 w-5 text-primary" />
-                      <h3 className="text-lg font-semibold">Candidate Management</h3>
+                      <h3 className="text-lg font-medium">Candidate Management</h3>
                     </div>
                     <Button
                       variant="outline"
@@ -650,7 +650,7 @@ export function JobDetailsSheet({
                   <div className="space-y-4">
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-5 w-5 text-primary" />
-                      <h3 className="text-lg font-semibold">Application Progress</h3>
+                      <h3 className="text-lg font-medium">Application Progress</h3>
                     </div>
                     <div className="space-y-4">
                       <div className="space-y-2">
@@ -700,7 +700,7 @@ export function JobDetailsSheet({
                   <div className="space-y-4">
                     <div className="flex items-center gap-2">
                       <Zap className="h-5 w-5 text-primary" />
-                      <h3 className="text-lg font-semibold">Assignment Status</h3>
+                      <h3 className="text-lg font-medium">Assignment Status</h3>
                     </div>
                     <Card className="border-none shadow-none bg-muted/30">
                       <CardContent className="p-4">
@@ -747,7 +747,7 @@ export function JobDetailsSheet({
             <Button
               onClick={handleAssignJob}
               disabled={isAssigning || (job.assigned_recruiters || []).includes(currentUserId || "")}
-              className="w-full sm:w-auto bg-gradient-to-r from-primary to-primary/80"
+              className="w-full sm:w-auto"
             >
               {isAssigning ? (
                 <>

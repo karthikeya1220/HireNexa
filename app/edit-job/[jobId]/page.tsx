@@ -274,15 +274,15 @@ export default function EditJobPage() {
         }}
       >
         <Button variant="ghost" className="mb-6 group" onClick={() => router.back()}>
-          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-          Back to Jobs
+          <ArrowLeft size={16} strokeWidth={1.5} className="mr-2" />
+          Back to jobs
         </Button>
 
         <div className="flex items-center gap-3 mb-6">
           <div className="bg-primary/10 p-2 rounded-md">
             <Briefcase className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold">Edit Job</h1>
+          <h1 className="lp-serif text-[28px] leading-tight">Edit job</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl mx-auto">
@@ -557,7 +557,7 @@ export default function EditJobPage() {
 
           {/* Submit Button */}
           <CardFooter className="flex justify-end pt-4">
-            <Button type="submit" className="bg-gradient-to-r from-primary to-primary/80" disabled={isSaving}>
+            <Button type="submit" disabled={isSaving}>
               {isSaving ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />

@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { useMediaQuery } from "@/hooks/use-media-query"
-import { motion } from "framer-motion"
 
 interface UserProfile {
   name: string
@@ -58,22 +57,17 @@ export default function UserManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      >
-        <div className="container mx-auto py-8 px-4 flex items-center justify-center">
-          <div className="w-full max-w-md p-6 space-y-6 bg-card rounded-lg shadow-lg">
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
+        >
+        <div className="mx-auto flex max-w-[1000px] items-center justify-center px-5 py-8 md:px-8">
+          <div className="w-full max-w-md space-y-6 rounded-xl border border-border bg-card p-6">
             <div className="space-y-2 text-center">
-              <h1 className="text-2xl font-bold">Complete Your Profile</h1>
+              <h1 className="lp-serif text-2xl">Complete your profile</h1>
               <p className="text-muted-foreground">
                 Please provide additional information to continue
               </p>
@@ -122,7 +116,7 @@ export default function UserManagementPage() {
             </form>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

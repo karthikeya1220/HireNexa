@@ -1,30 +1,23 @@
 "use client"
 
 import Link from "next/link"
-import { motion } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+        <h1 className="lp-serif mb-3 text-4xl">404</h1>
+        <p className="mb-8 text-sm text-muted-foreground">
+          This page does not exist
+        </p>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <h1 className="text-4xl font-bold mb-4">404</h1>
-          <p className="text-xl text-muted-foreground mb-8">
-            Oops! The page you&apos;re looking for doesn&apos;t exist.
-          </p>
-          <Link
-            href="/"
-            className="inline-flex items-center space-x-2 text-primary hover:underline"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Home</span>
-          </Link>
-        </motion.div>
+          <ArrowLeft size={15} strokeWidth={1.5} />
+          <span>Back to home</span>
+        </Link>
       </div>
     </div>
   )

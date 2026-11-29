@@ -3,7 +3,6 @@
 import type React from "react"
 
 import { useState } from "react"
-import { motion } from "framer-motion"
 import { ArrowLeft, Building2, User, Mail, Phone, MapPin, Globe, CheckCircle } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -78,26 +77,21 @@ export default function CreateVendorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      >
-        <div className="container mx-auto py-8 px-4 md:px-6 max-w-4xl">
-          <Button variant="ghost" className="mb-6 group" onClick={() => router.push("/vendor")}>
-            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Vendors
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
+        >
+        <div className="mx-auto max-w-[1000px] px-5 py-8 md:px-8">
+          <Button variant="ghost" className="mb-6 -ml-2 text-muted-foreground" onClick={() => router.push("/vendor")}>
+            <ArrowLeft size={16} strokeWidth={1.5} className="mr-2" />
+            Back to vendors
           </Button>
 
           <div className="mb-8">
-            <h1 className="text-3xl font-bold">Add New Vendor</h1>
+            <h1 className="lp-serif text-[28px] leading-tight">Add a vendor</h1>
             <p className="text-muted-foreground">Create a new vendor profile in your system</p>
           </div>
 
@@ -258,7 +252,7 @@ export default function CreateVendorPage() {
             </CardContent>
           </Card>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

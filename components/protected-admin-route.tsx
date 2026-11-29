@@ -50,10 +50,10 @@ export function ProtectedAdminRoute({ children }: { children: React.ReactNode })
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       <div className="text-center">
-        <div className="inline-block p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full mb-4">
-          <Shield className="h-8 w-8 text-yellow-600 dark:text-yellow-500" />
+        <div className="inline-block p-3 bg-muted rounded-full mb-4">
+          <Shield className="h-8 w-8 text-[color:hsl(var(--warning))] dark:text-[color:hsl(var(--warning))]" />
         </div>
-        <h1 className="text-3xl font-bold mb-2">Admin Access Required</h1>
+        <h1 className="lp-serif mb-2 text-[28px] leading-tight">Admin access required</h1>
         <p className="text-muted-foreground mb-8">
           You need administrator privileges to access this page. Contact an
           administrator to have your role upgraded.

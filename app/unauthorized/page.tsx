@@ -17,12 +17,12 @@ export default function UnauthorizedPage() {
         className="max-w-md w-full mx-auto text-center"
       >
         <div className="mb-6 flex justify-center">
-          <div className="p-4 rounded-full bg-red-100 dark:bg-red-900/20">
-            <ShieldAlert className="h-16 w-16 text-red-600 dark:text-red-400" />
+          <div className="p-4 rounded-full bg-destructive/10">
+            <ShieldAlert className="h-16 w-16 text-destructive" />
           </div>
         </div>
 
-        <h1 className="text-3xl font-bold mb-3">Access Denied</h1>
+        <h1 className="lp-serif mb-3 text-[28px] leading-tight">Access denied</h1>
         <p className="text-muted-foreground mb-8">
           You don&apos;t have permission to access this area. 
           This section is restricted to administrators only.
@@ -34,8 +34,8 @@ export default function UnauthorizedPage() {
             variant="default"
             className="w-full"
           >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Return to Dashboard
+            <ArrowLeft size={15} strokeWidth={1.5} className="mr-2" />
+            Back to dashboard
           </Button>
         </div>
       </motion.div>

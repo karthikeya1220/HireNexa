@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
 import { LifeBuoy, Upload, Briefcase, Search, ShieldCheck, AlertCircle, Users } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -66,21 +65,16 @@ export default function HelpPage() {
   }, [isMobile])
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      >
-        <div className="container mx-auto py-8 px-4 md:px-8">
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
+        >
+        <div className="mx-auto max-w-[900px] px-5 py-8 md:px-8">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold">Help &amp; Support</h1>
+            <h1 className="lp-serif text-[28px] leading-tight">Help</h1>
             <p className="text-muted-foreground">
               How HireNexa works and answers to common questions
             </p>
@@ -104,14 +98,14 @@ export default function HelpPage() {
             ))}
           </div>
 
-          <h2 className="text-xl font-semibold mb-4">Common questions</h2>
+          <h2 className="mb-4 text-sm font-medium">Common questions</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {faqs.map((faq) => (
               <Card key={faq.question}>
                 <CardHeader>
                   <div className="flex items-start gap-3">
                     <faq.icon className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                    <CardTitle className="text-sm font-semibold">{faq.question}</CardTitle>
+                    <CardTitle className="text-sm font-medium">{faq.question}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">{faq.answer}</CardContent>
@@ -124,7 +118,7 @@ export default function HelpPage() {
             requests.
           </p>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

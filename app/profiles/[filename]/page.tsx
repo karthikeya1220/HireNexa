@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { useAuth } from "@/context/auth-context"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
-import { motion } from "framer-motion"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { toast } from "@/components/ui/use-toast"
 import { ProfileHeader } from "@/components/profiles/profile-header"
@@ -251,19 +250,13 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-          paddingLeft: 0,
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      >
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
+        >
         <div className="py-8 px-3 md:px-5 max-w-5xl mx-auto">
           {isLoading ? (
             <div className="flex items-center justify-center h-[60vh]">
@@ -309,7 +302,7 @@ export default function ProfilePage() {
 
                 {/* Feedback Tab */}
                 <TabsContent value="feedback" className="mt-6">
-                  <div className="rounded-lg border bg-card p-6 shadow-sm">
+                  <div className="rounded-xl border border-border bg-card p-6">
                     <CompanyFeedback filename={profile.filename} filelink={profile.filelink} />
                   </div>
                 </TabsContent>
@@ -334,7 +327,7 @@ export default function ProfilePage() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Profile Not Found</h3>
+                <h3 className="lp-serif text-xl mb-2">Profile Not Found</h3>
                 <p className="text-muted-foreground mb-6">
                   The requested profile could not be found or has been deleted.
                 </p>
@@ -348,7 +341,7 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

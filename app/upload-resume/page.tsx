@@ -1,8 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
-import { FileText, ChevronRight, Search, BarChart2, Sparkles, Upload, Clock, Award, Zap, Sun, Moon } from "lucide-react"
+import { FileText, ChevronRight, Search, BarChart2, Upload, Clock, Award, Sun, Moon } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DragDropUpload } from "@/components/drag-drop-upload"
 import { useMobile } from "@/hooks/use-mobile"
@@ -130,180 +129,73 @@ export default function UploadResumePage() {
     return date.toLocaleDateString() + ", " + date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   }
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 24,
-      },
-    },
-  }
-
-  // Determine if we have recent uploads to show
-  const hasRecentUploads = recentUploads.length > 0
-
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-background flex overflow-hidden">
-        {/* Decorative background elements */}
-        <div className="fixed inset-0 -z-10 dot-pattern opacity-5"></div>
-        {theme === "dark" && (
-          <>
-            {/* Dark mode background elements - matching landing page */}
-            <div className="fixed top-0 left-0 w-full h-full bg-gray-900 z-[-1]"></div>
-            <div className="fixed top-20 right-1/4 w-96 h-96 bg-gradient-to-r from-violet-600/5 to-blue-500/5 rounded-full filter blur-[100px] animate-pulse-slow"></div>
-            <div className="fixed bottom-20 left-1/4 w-96 h-96 bg-gradient-to-r from-blue-500/5 to-violet-600/5 rounded-full filter blur-[100px] animate-pulse-slow delay-1000"></div>
-          </>
-        )}
-
-        {/* Sidebar */}
+      <div className="min-h-screen bg-background">
         <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-        {/* Main Content */}
-        <motion.div
-          className="flex-1 min-h-screen relative"
-          initial={false}
-          animate={{
-            marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-            width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-          }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        <div
+          className="min-h-screen"
+          style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
         >
-          {/* Header */}
-          <header
-            className={`backdrop-blur-xl border-b sticky top-0 z-30 ${
-              theme === "dark" ? "bg-gray-900/70 border-gray-800/50" : "bg-background/70 border-primary/10"
-            }`}
-          >
-            <div className="max-w-full px-4 md:px-8 py-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-violet-500 to-blue-500">
-                    Dashboard
-                  </h1>
-                  <p className="text-muted-foreground text-sm">Upload and analyze your resume</p>
-                </div>
+          <main className="mx-auto max-w-[1200px] px-5 py-8 md:px-8">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-1">
+                <h1 className="lp-serif text-[28px] leading-tight">Analyze a resume</h1>
+                <p className="max-w-xl text-sm text-muted-foreground">
+                  Upload a file to check how it parses, how it scores against a role, and where it falls short
+                </p>
+              </div>
 
-                <div className="flex items-center space-x-4">
-                  <motion.div
-                    className="relative hidden md:block"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+              <div className="flex items-center gap-2">
+                {mounted && (
+                  <button
+                    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    aria-label="Toggle theme"
                   >
-                    <input
-                      type="text"
-                      placeholder="Search..."
-                      className={`py-2 pl-9 pr-4 rounded-lg focus:outline-none focus:ring-1 transition-colors w-[200px] ${
-                        theme === "dark"
-                          ? "bg-gray-800/50 border border-gray-700 text-gray-200 placeholder-gray-500 focus:border-violet-500 focus:ring-violet-500/30"
-                          : "bg-muted/50 border border-border focus:border-primary focus:ring-primary"
-                      }`}
-                    />
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  </motion.div>
-
-                  {/* Theme toggle button */}
-                  {mounted && (
-                    <motion.button
-                      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        theme === "dark" ? "bg-gray-800 hover:bg-gray-700" : "bg-muted/50 hover:bg-muted"
-                      } transition-colors`}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                      aria-label="Toggle theme"
-                    >
-                      {theme === "dark" ? (
-                        <Sun className="w-5 h-5 text-yellow-400" />
-                      ) : (
-                        <Moon className="w-5 h-5 text-primary" />
-                      )}
-                    </motion.button>
-                  )}
-
-                  {user && <UserDropdown user={user} />}
-                </div>
+                    {theme === "dark" ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
+                  </button>
+                )}
+                {user && <UserDropdown user={user} />}
               </div>
             </div>
-          </header>
 
-          <motion.main
-            className="max-w-full px-4 md:px-8 py-8"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <motion.div className="mb-8" variants={itemVariants}>
-              <div className="inline-flex items-center px-3 py-1 rounded-full bg-gradient-to-r from-violet-500/20 to-blue-500/20 text-violet-500 mb-4 text-sm font-medium">
-                <Sparkles className="w-4 h-4 mr-2" />
-                ATS Resume Analyzer
-              </div>
-              <h2 className="text-3xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-violet-500 to-blue-500">
-                Upload Your Resume
-              </h2>
-              <p className="text-muted-foreground">
-                Our AI will analyze your resume against ATS systems and provide detailed feedback
-              </p>
-            </motion.div>
-
-            {/* Upload Section */}
-            <div className="grid md:grid-cols-3 gap-8">
-              <motion.div className="md:col-span-2" variants={itemVariants}>
+            <div className="grid gap-6 md:grid-cols-3">
+              <div className="md:col-span-2">
                 <DragDropUpload />
 
                 <div className="mt-8">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xl font-semibold">Recent Uploads</h3>
+                  <div className="mb-3 flex items-center justify-between">
+                    <h2 className="text-sm font-medium">Recent uploads</h2>
                     <Link
                       href="/upload-resume/all-resumes"
-                      className="text-sm text-violet-500 flex items-center hover:underline group"
+                      className="flex items-center text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                     >
                       View all
-                      <motion.div
-                        animate={{ x: [0, 3, 0] }}
-                        transition={{ duration: 1.5, repeat: Number.POSITIVE_INFINITY, repeatType: "loop" }}
-                      >
-                        <ChevronRight className="w-4 h-4 ml-1 group-hover:ml-2 transition-all" />
-                      </motion.div>
+                      <ChevronRight size={14} strokeWidth={1.5} className="ml-1" />
                     </Link>
                   </div>
 
                   {isLoadingUploads ? (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {[1, 2].map((i) => (
-                        <div key={i} className="glass-card border border-border animate-pulse">
-                          <div className="flex items-start justify-between mb-3">
-                            <div className="flex items-center">
-                              <div className="w-10 h-10 rounded-lg bg-primary/10"></div>
-                              <div className="ml-3">
-                                <div className="h-4 w-40 bg-muted rounded"></div>
-                                <div className="h-3 w-24 bg-muted rounded mt-2"></div>
+                        <div key={i} className="rounded-xl border border-border bg-card p-4">
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="h-9 w-9 rounded-lg bg-muted" />
+                              <div className="space-y-2">
+                                <div className="h-4 w-40 rounded bg-muted" />
+                                <div className="h-3 w-24 rounded bg-muted" />
                               </div>
                             </div>
-                            <div className="w-12 h-8 bg-muted rounded"></div>
+                            <div className="h-8 w-12 rounded bg-muted" />
                           </div>
-                          <div className="h-8 w-full bg-muted rounded"></div>
                         </div>
                       ))}
                     </div>
-                  ) : hasRecentUploads ? (
-                    <div className="grid gap-4">
+                  ) : recentUploads.length > 0 ? (
+                    <div className="grid gap-3">
                       {recentUploads.map((file) => (
                         <RecentFileCard
                           key={file.id}
@@ -317,155 +209,76 @@ export default function UploadResumePage() {
                       ))}
                     </div>
                   ) : (
-                    <motion.div
-                      className={`rounded-xl p-6 shadow-lg border text-center py-12 ${
-                        theme === "dark" ? "bg-gray-900/50 backdrop-blur-md border-gray-800" : "glass-card"
-                      }`}
-                      variants={itemVariants}
-                      whileHover={{ scale: 1.01 }}
-                    >
-                      <div className="w-16 h-16 mx-auto bg-violet-500/10 rounded-full flex items-center justify-center mb-4">
-                        <Upload className="w-8 h-8 text-violet-500" />
+                    <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
+                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                        <Upload size={20} strokeWidth={1.5} />
                       </div>
-                      <h4 className="text-lg font-medium mb-2">No Recent Uploads</h4>
-                      <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                        Upload your first resume to get started with ATS analysis and optimization
+                      <h3 className="text-base font-medium">No recent uploads</h3>
+                      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+                        Upload your first resume to see how it reads against a job&apos;s requirements
                       </p>
-                      <motion.button
-                        className="inline-flex items-center px-4 py-2 rounded-lg bg-gradient-to-r from-violet-500 to-blue-500 text-white font-medium"
-                        whileHover={{ scale: 1.05, boxShadow: "0 10px 25px -5px rgba(139, 92, 246, 0.4)" }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        Upload Resume
-                        <Upload className="w-4 h-4 ml-2" />
-                      </motion.button>
-                    </motion.div>
+                    </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div variants={itemVariants}>
-                <motion.div
-                  className={`mb-6 rounded-xl p-6 shadow-lg border ${
-                    theme === "dark"
-                      ? "bg-gray-900/50 backdrop-blur-md border-gray-800"
-                      : "glass-card border border-primary/10"
-                  }`}
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                >
-                  <h3 className="text-lg font-semibold mb-4 flex items-center">
-                    <Sparkles className="w-5 h-5 mr-2 text-violet-500" />
-                    Analysis Overview
-                  </h3>
-                  <p className="text-muted-foreground text-sm mb-6">
-                    Upload your resume to see how it performs against ATS systems and get recommendations.
+              <aside className="space-y-6">
+                <div className="rounded-xl border border-border bg-card p-5">
+                  <h3 className="mb-1 text-sm font-medium">What you get</h3>
+                  <p className="mb-4 text-[13px] text-muted-foreground">
+                    Every upload is read once and scored the same way
                   </p>
 
-                  <div className="space-y-5">
-                    <motion.div
-                      className={`flex items-start p-3 rounded-lg ${
-                        theme === "dark" ? "hover:bg-gray-800/50" : "hover:bg-violet-500/5"
-                      } transition-colors`}
-                      whileHover={{ x: 5 }}
-                    >
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center mr-4 flex-shrink-0">
-                        <FileText className="w-5 h-5 text-violet-500" />
-                      </div>
-                      <div>
-                        <h4 className="font-medium">ATS Compatibility</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Check if your resume can be properly parsed by ATS systems
-                        </p>
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      className={`flex items-start p-3 rounded-lg ${
-                        theme === "dark" ? "hover:bg-gray-800/50" : "hover:bg-violet-500/5"
-                      } transition-colors`}
-                      whileHover={{ x: 5 }}
-                    >
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center mr-4 flex-shrink-0">
-                        <Search className="w-5 h-5 text-violet-500" />
-                      </div>
-                      <div>
-                        <h4 className="font-medium">Keyword Analysis</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Identify missing keywords for your target positions
-                        </p>
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      className={`flex items-start p-3 rounded-lg ${
-                        theme === "dark" ? "hover:bg-gray-800/50" : "hover:bg-violet-500/5"
-                      } transition-colors`}
-                      whileHover={{ x: 5 }}
-                    >
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center mr-4 flex-shrink-0">
-                        <BarChart2 className="w-5 h-5 text-violet-500" />
-                      </div>
-                      <div>
-                        <h4 className="font-medium">Content Scoring</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Get section-by-section scoring and recommendations
-                        </p>
-                      </div>
-                    </motion.div>
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  className={`rounded-xl p-6 shadow-lg border ${
-                    theme === "dark"
-                      ? "bg-gray-900/50 backdrop-blur-md border-gray-800"
-                      : "glass-card border border-primary/10"
-                  }`}
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                >
-                  <div className="flex items-center mb-4">
-                    <Zap className="w-5 h-5 mr-2 text-violet-500" />
-                    <h3 className="text-lg font-semibold">Pro Tips</h3>
-                  </div>
-
                   <div className="space-y-4">
-                    <motion.div className="flex items-start group" whileHover={{ x: 3 }}>
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center mr-3 flex-shrink-0 group-hover:from-violet-500/30 group-hover:to-blue-500/30 transition-colors">
-                        <Clock className="w-4 h-4 text-violet-500" />
+                    <div className="flex gap-3">
+                      <FileText size={16} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+                      <div>
+                        <h4 className="text-[13px] font-medium">Parsing check</h4>
+                        <p className="text-[13px] text-muted-foreground">Whether an ATS can read the file cleanly</p>
                       </div>
-                      <p className="text-sm">Use a clean, simple format that ATS systems can easily parse</p>
-                    </motion.div>
+                    </div>
 
-                    <motion.div className="flex items-start group" whileHover={{ x: 3 }}>
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center mr-3 flex-shrink-0 group-hover:from-violet-500/30 group-hover:to-blue-500/30 transition-colors">
-                        <Search className="w-4 h-4 text-violet-500" />
+                    <div className="flex gap-3">
+                      <Search size={16} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+                      <div>
+                        <h4 className="text-[13px] font-medium">Keyword analysis</h4>
+                        <p className="text-[13px] text-muted-foreground">Missing keywords for the role you are targeting</p>
                       </div>
-                      <p className="text-sm">Include keywords from the job description you&apos;re applying to</p>
-                    </motion.div>
+                    </div>
 
-                    <motion.div className="flex items-start group" whileHover={{ x: 3 }}>
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center mr-3 flex-shrink-0 group-hover:from-violet-500/30 group-hover:to-blue-500/30 transition-colors">
-                        <Award className="w-4 h-4 text-violet-500" />
+                    <div className="flex gap-3">
+                      <BarChart2 size={16} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+                      <div>
+                        <h4 className="text-[13px] font-medium">Content scoring</h4>
+                        <p className="text-[13px] text-muted-foreground">Section-by-section scoring against the posting</p>
                       </div>
-                      <p className="text-sm">Quantify your achievements with numbers and metrics</p>
-                    </motion.div>
-
-                    <motion.div className="flex items-start group" whileHover={{ x: 3 }}>
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center mr-3 flex-shrink-0 group-hover:from-violet-500/30 group-hover:to-blue-500/30 transition-colors">
-                        <FileText className="w-4 h-4 text-violet-500" />
-                      </div>
-                      <p className="text-sm">Tailor your resume for each job application</p>
-                    </motion.div>
+                    </div>
                   </div>
-                </motion.div>
-              </motion.div>
+                </div>
+
+                <div className="rounded-xl border border-border bg-card p-5">
+                  <h3 className="mb-4 text-sm font-medium">Before you upload</h3>
+
+                  <ul className="space-y-3 text-[13px]">
+                    <li className="flex gap-3">
+                      <Clock size={15} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">Use a clean format that parses without images or tables</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <Award size={15} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">Quantify achievements rather than listing duties</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <FileText size={15} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">Tailor one resume per role you apply to</span>
+                    </li>
+                  </ul>
+                </div>
+              </aside>
             </div>
-          </motion.main>
-        </motion.div>
+          </main>
+        </div>
       </div>
     </ProtectedRoute>
   )
 }
-

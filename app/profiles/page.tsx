@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useAuth } from "@/context/auth-context"
 import { useRouter } from "next/navigation"
 import { useMediaQuery } from "@/hooks/use-media-query"
-import { motion } from "framer-motion"
 import { toast } from "@/components/ui/use-toast"
 import { Icons } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -189,30 +188,24 @@ export default function ProfilesPage() {
   // }
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-          paddingLeft: 0,
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
       >
-        <div className="py-8 px-3 md:px-5 max-w-[1500px] mx-auto">
+        <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-8">
           {/* Header Section */}
           <div className="mb-8">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-              <div>
-                <h1 className="text-3xl font-bold">Profile Management</h1>
-                <p className="text-muted-foreground mt-1">Manage and analyze your uploaded resumes</p>
+            <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="space-y-1">
+                <h1 className="lp-serif text-[28px] leading-tight">Profiles</h1>
+                <p className="text-sm text-muted-foreground">Manage and analyze your uploaded resumes</p>
               </div>
-              <Button onClick={() => router.push("/upload-resume")} className="flex items-center gap-2">
-                <Icons.upload className="w-4 h-4" />
-                Upload New Resume
+              <Button onClick={() => router.push("/upload-resume")}>
+                <Icons.upload className="mr-2 h-4 w-4" />
+                Upload resume
               </Button>
             </div>
 
@@ -220,7 +213,7 @@ export default function ProfilesPage() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
-                placeholder="Search by name, skills, company..."
+                placeholder="Search by name, skill, or company"
                 className="pl-10 pr-4"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -251,21 +244,21 @@ export default function ProfilesPage() {
             </div>
           ) : filteredProfiles.length === 0 ? (
             searchQuery ? (
-              <div className="border border-dashed rounded-lg p-8">
+              <div className="rounded-xl border border-dashed border-border px-6 py-10">
                 <EmptyState
                   title="No matching profiles"
-                  description={`No profiles found matching "${searchQuery}". Try a different search term or clear your search.`}
-                  actionLabel="Clear Search"
+                  description={`Nothing matches "${searchQuery}". Try a different search or clear it.`}
+                  actionLabel="Clear search"
                   actionHref="#"
                   icon="file"
                 />
               </div>
             ) : (
-              <div className="border border-dashed rounded-lg p-8">
+              <div className="rounded-xl border border-dashed border-border px-6 py-10">
                 <EmptyState
                   title="No profiles yet"
                   description="Upload your first resume to get started with profile analysis"
-                  actionLabel="Upload Resume"
+                  actionLabel="Upload resume"
                   actionHref="/upload-resume"
                   icon="upload"
                 />
@@ -275,7 +268,8 @@ export default function ProfilesPage() {
             <>
               <div className="flex items-center justify-between mb-4">
                 <p className="text-sm text-muted-foreground">
-                  Showing {filteredProfiles.length} {filteredProfiles.length === 1 ? "profile" : "profiles"}
+                  <span className="figure text-foreground">{filteredProfiles.length}</span>{" "}
+                  {filteredProfiles.length === 1 ? "profile" : "profiles"}
                   {searchQuery && ` for "${searchQuery}"`}
                 </p>
                 {searchQuery && (
@@ -292,7 +286,7 @@ export default function ProfilesPage() {
             </>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

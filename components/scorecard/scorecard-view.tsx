@@ -113,11 +113,11 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
   const getRecommendationBadge = (rec: string) => {
     switch (rec) {
       case 'strong_hire':
-        return <Badge className="bg-emerald-600 text-white font-medium">Strong Hire</Badge>
+        return <Badge className="bg-primary text-primary-foreground font-medium">Strong Hire</Badge>
       case 'hire':
-        return <Badge className="bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30">Hire</Badge>
+        return <Badge className="border-[color:hsl(var(--positive)/0.3)] text-[color:hsl(var(--positive))]">Hire</Badge>
       case 'no_hire':
-        return <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/30">No Hire</Badge>
+        return <Badge className="border-[color:hsl(var(--warning)/0.3)] text-[color:hsl(var(--warning))]">No Hire</Badge>
       case 'strong_no_hire':
         return <Badge variant="destructive">Strong No Hire</Badge>
       default:
@@ -130,7 +130,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
       {/* Debrief AI Synthesis Button & Card */}
       <div className="flex items-center justify-between bg-muted/30 p-3.5 rounded-lg border">
         <div>
-          <h4 className="font-semibold text-sm flex items-center gap-1.5">
+          <h4 className="font-medium text-sm flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-primary" />
             AI Interview Debrief Synthesis
           </h4>
@@ -171,7 +171,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
           <CardContent className="space-y-3 text-xs">
             {debrief.strengthsSummary.length > 0 && (
               <div>
-                <span className="font-semibold text-foreground">Consensus Strengths:</span>
+                <span className="font-medium text-foreground">Consensus Strengths:</span>
                 <ul className="list-disc pl-4 text-muted-foreground mt-1 space-y-0.5">
                   {debrief.strengthsSummary.map((s, i) => (
                     <li key={i}>{s}</li>
@@ -182,7 +182,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
 
             {debrief.divergencesAndConcerns.length > 0 && (
               <div>
-                <span className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <span className="font-medium text-muted-foreground flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   Divergence Points & Concerns:
                 </span>
@@ -196,7 +196,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
 
             {debrief.suggestedDebriefQuestions.length > 0 && (
               <div>
-                <span className="font-semibold text-foreground flex items-center gap-1">
+                <span className="font-medium text-foreground flex items-center gap-1">
                   <HelpCircle className="w-3.5 h-3.5 text-primary" />
                   Suggested Questions for the Debrief Call:
                 </span>
@@ -213,7 +213,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
 
       {/* Existing Scorecards List */}
       <div className="space-y-3">
-        <h4 className="font-semibold text-sm">Submitted Evaluations ({scorecards.length})</h4>
+        <h4 className="font-medium text-sm">Submitted Evaluations ({scorecards.length})</h4>
         {loading ? (
           <div className="text-center py-6 text-sm text-muted-foreground">Loading scorecards...</div>
         ) : scorecards.length === 0 ? (
@@ -242,7 +242,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
                   {sc.criteria.map((c) => (
                     <div key={c.id} className="flex justify-between items-center text-[11px] bg-muted/20 px-2 py-1 rounded">
                       <span className="truncate pr-1 text-muted-foreground">{c.name}</span>
-                      <div className="flex items-center font-semibold text-primary">
+                      <div className="flex items-center font-medium text-primary">
                         {c.rating}/5 <Star className="w-2.5 h-2.5 ml-0.5 fill-primary" />
                       </div>
                     </div>
@@ -258,7 +258,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
 
       {/* New Scorecard Form */}
       <div className="space-y-4 bg-muted/20 p-4 rounded-xl border">
-        <h4 className="font-semibold text-sm flex items-center gap-1.5">
+        <h4 className="font-medium text-sm flex items-center gap-1.5">
           <Plus className="w-4 h-4 text-primary" />
           Submit Interview Scorecard
         </h4>
@@ -316,7 +316,7 @@ export function ScorecardView({ jobId, candidateFilename, candidateName }: Score
                       key={score}
                       type="button"
                       onClick={() => setRatings(prev => ({ ...prev, [criterion.id]: score }))}
-                      className={`w-6 h-6 rounded text-[11px] font-semibold transition-colors ${
+                      className={`w-6 h-6 rounded text-[11px] font-medium transition-colors ${
                         (ratings[criterion.id] || 3) >= score
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground hover:bg-muted/80'

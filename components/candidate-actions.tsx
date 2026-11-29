@@ -139,7 +139,7 @@ export function CandidateActions({
         variant="outline"
         size="sm"
         onClick={() => updateCandidateStatus(candidate, 'approved')}
-        className="bg-green-100 hover:bg-green-200"
+        className="bg-[color:hsl(var(--positive)/0.12)]"
       >
         Approve
       </Button>
@@ -148,7 +148,7 @@ export function CandidateActions({
         variant="outline"
         size="sm"
         onClick={() => updateCandidateStatus(candidate, 'disapproved')}
-        className="bg-red-100 hover:bg-red-200"
+        className="bg-destructive/10 hover:bg-destructive/15"
       >
         Disapprove
       </Button>

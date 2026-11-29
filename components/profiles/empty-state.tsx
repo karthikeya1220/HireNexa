@@ -18,13 +18,12 @@ export function EmptyState({ title, description, actionLabel, actionHref, icon =
 
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
-      <div className="rounded-full bg-primary/10 p-4 mb-4">
-        <Icon className="h-8 w-8 text-primary" />
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Icon className="h-5 w-5" />
       </div>
-      <h3 className="text-xl font-semibold mb-2">{title}</h3>
-      <p className="text-muted-foreground max-w-md mb-6">{description}</p>
+      <h3 className="lp-serif text-xl">{title}</h3>
+      <p className="mb-6 mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
       <Button onClick={() => router.push(actionHref)}>{actionLabel}</Button>
     </div>
   )
 }
-

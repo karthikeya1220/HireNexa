@@ -83,7 +83,7 @@ export function CompanyFeedback({ filename, filelink }: CompanyFeedbackProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">Company Feedback</h2>
+        <h2 className="lp-serif text-2xl">Company feedback</h2>
         <div className="text-xs text-muted-foreground">
           {feedbacks.length} feedbacks
         </div>

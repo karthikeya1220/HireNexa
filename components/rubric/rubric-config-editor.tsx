@@ -73,7 +73,7 @@ export function RubricConfigEditor({ rubric, onChange }: RubricConfigEditorProps
               className="p-3 rounded-lg border bg-muted/20 space-y-1.5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground">{cat.label}</span>
+                <span className="text-xs font-medium text-foreground">{cat.label}</span>
                 <div className="flex items-center gap-1.5">
                   <Input
                     type="number"
@@ -81,7 +81,7 @@ export function RubricConfigEditor({ rubric, onChange }: RubricConfigEditorProps
                     max={100}
                     value={cat.weight}
                     onChange={(e) => handleWeightChange(cat.key, parseInt(e.target.value) || 0)}
-                    className="w-14 h-7 text-xs font-semibold text-right px-1"
+                    className="w-14 h-7 text-xs font-medium text-right px-1"
                   />
                   <span className="text-xs text-muted-foreground">%</span>
                 </div>

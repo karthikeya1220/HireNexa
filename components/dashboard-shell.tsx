@@ -11,7 +11,7 @@ export function DashboardShell({
   ...props
 }: DashboardShellProps) {
   return (
-    <div className={`container mx-auto px-4 py-8 max-w-6xl ${className}`} {...props}>
+    <div className={`mx-auto w-full max-w-[1200px] px-5 py-8 md:px-8 ${className}`} {...props}>
       {children}
     </div>
   )

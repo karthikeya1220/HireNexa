@@ -34,7 +34,7 @@ export function CandidateFilters({
       </div>
 
       {showFilters && (
-        <div className="p-4 border rounded-lg bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-2">
               <label className="text-sm font-medium">Status</label>

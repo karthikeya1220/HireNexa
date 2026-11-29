@@ -26,7 +26,7 @@ export function CandidateGridView({ candidates, onSelectCandidate }: CandidateGr
             transition={{ duration: 0.2 }}
             onClick={() => onSelectCandidate(candidate)}
           >
-            <Card className="h-full cursor-pointer hover:border-primary hover:shadow-md transition-all">
+            <Card className="h-full cursor-pointer transition-colors hover:border-muted-foreground/30">
               <CardContent className="p-4">
                 <div className="flex flex-col items-center text-center mb-4">
                   <Avatar className="h-16 w-16 mb-2">
@@ -38,7 +38,7 @@ export function CandidateGridView({ candidates, onSelectCandidate }: CandidateGr
                         .toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <h3 className="font-semibold text-lg line-clamp-1">{candidate.name}</h3>
+                  <h3 className="font-medium text-lg line-clamp-1">{candidate.name}</h3>
                   <div className="flex items-center justify-center text-sm text-muted-foreground">
                     <Mail className="w-3 h-3 mr-1" />
                     <span className="line-clamp-1">{candidate.email}</span>
@@ -48,8 +48,8 @@ export function CandidateGridView({ candidates, onSelectCandidate }: CandidateGr
                 <div className="space-y-3">
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium">Match Score</span>
-                      <span className="text-lg font-bold text-primary">{candidate.matchAnalysis.matchPercentage}%</span>
+                      <span className="text-[13px] text-muted-foreground">Match score</span>
+                      <span className="figure text-base" style={{ color: "hsl(var(--accent))" }}>{candidate.matchAnalysis.matchPercentage}%</span>
                     </div>
                     <Progress value={candidate.matchAnalysis.matchPercentage} className="h-2" />
                   </div>
@@ -59,7 +59,7 @@ export function CandidateGridView({ candidates, onSelectCandidate }: CandidateGr
                       <Badge
                         key={index}
                         variant="secondary"
-                        className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs"
+                        className="border border-border text-[color:hsl(var(--positive))] text-xs"
                       >
                         {skill}
                       </Badge>
@@ -74,11 +74,11 @@ export function CandidateGridView({ candidates, onSelectCandidate }: CandidateGr
               </CardContent>
 
               <CardFooter className="p-4 pt-0 flex justify-between text-xs text-muted-foreground">
-                <span className={candidate.matchAnalysis.experienceMatch ? "text-green-600" : "text-yellow-600"}>
+                <span className={candidate.matchAnalysis.experienceMatch ? "text-[color:hsl(var(--positive))]" : "text-[color:hsl(var(--warning))]"}>
                   <Briefcase className="w-3 h-3 inline mr-1" />
                   {candidate.matchAnalysis.experienceMatch ? "Exp Match" : "Partial"}
                 </span>
-                <span className={candidate.matchAnalysis.educationMatch ? "text-green-600" : "text-yellow-600"}>
+                <span className={candidate.matchAnalysis.educationMatch ? "text-[color:hsl(var(--positive))]" : "text-[color:hsl(var(--warning))]"}>
                   <GraduationCap className="w-3 h-3 inline mr-1" />
                   {candidate.matchAnalysis.educationMatch ? "Edu Match" : "Partial"}
                 </span>

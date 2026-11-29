@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { motion } from "framer-motion"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -128,7 +127,7 @@ export default function PublicJobPortalPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <Card className="max-w-md w-full text-center p-6">
-          <CardTitle className="text-lg">Job Not Found</CardTitle>
+          <CardTitle className="lp-serif text-lg">Job not found</CardTitle>
           <CardDescription className="mt-2">
             This job listing may have expired or is no longer accepting submissions.
           </CardDescription>
@@ -138,29 +137,29 @@ export default function PublicJobPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/20 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Brand Header */}
         <div className="flex items-center justify-between border-b pb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-base font-medium text-primary-foreground">
               HN
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground">HireNexa Candidate Portal</h1>
+              <h1 className="text-base font-medium tracking-tight text-foreground">HireNexa</h1>
               <p className="text-xs text-muted-foreground">Direct application & vendor intake channel</p>
             </div>
           </div>
           <Badge variant="outline" className="bg-background text-xs py-1 px-3">
-            Active Requisition
+            Active requisition
           </Badge>
         </div>
 
         {/* Job Header Card */}
-        <Card className="border bg-card shadow-sm">
+        <Card className="border-border bg-card">
           <CardContent className="p-6 md:p-8 space-y-4">
             <div className="space-y-2">
-              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">{job.title}</h2>
+              <h2 className="lp-serif text-[30px] leading-tight text-foreground">{job.title}</h2>
               <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1.5 font-medium text-foreground">
                   <Building className="w-4 h-4 text-primary" />
@@ -175,7 +174,7 @@ export default function PublicJobPortalPage() {
                   {job.employment_type}
                 </span>
                 {job.salary_range && (
-                  <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="flex items-center gap-1.5 font-medium text-[color:hsl(var(--positive))]">
                     <DollarSign className="w-4 h-4" />
                     {job.salary_range}
                   </span>
@@ -188,13 +187,13 @@ export default function PublicJobPortalPage() {
             {/* Description */}
             <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
               <div>
-                <h3 className="text-base font-semibold text-foreground mb-2">Role Overview</h3>
+                <h3 className="mb-2 text-sm font-medium text-foreground">Role overview</h3>
                 <p className="whitespace-pre-line">{job.description}</p>
               </div>
 
               {job.skills_required?.length > 0 && (
                 <div>
-                  <h3 className="text-base font-semibold text-foreground mb-2">Required Skills</h3>
+                  <h3 className="mb-2 text-sm font-medium text-foreground">Required skills</h3>
                   <div className="flex flex-wrap gap-1.5">
                     {job.skills_required.map((s: string, idx: number) => (
                       <Badge key={idx} variant="secondary">
@@ -209,20 +208,20 @@ export default function PublicJobPortalPage() {
         </Card>
 
         {/* Application Form */}
-        <Card className="border bg-card shadow-sm">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="text-xl">Submit Application</CardTitle>
+            <CardTitle className="lp-serif text-xl">Submit application</CardTitle>
             <CardDescription className="text-xs">
-              Upload your resume for instant AI parsing and matching into the hiring loop.
+              Upload your resume and it goes straight to the hiring team
             </CardDescription>
           </CardHeader>
           <CardContent>
             {submitted ? (
               <div className="py-12 text-center space-y-4">
-                <div className="w-14 h-14 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[color:hsl(var(--positive)/0.1)] text-[color:hsl(var(--positive))]">
+                  <CheckCircle2 size={20} strokeWidth={1.5} />
                 </div>
-                <h3 className="text-xl font-bold">Application Received!</h3>
+                <h3 className="lp-serif text-[26px] leading-tight">Application received</h3>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
                   Your resume has been parsed and submitted directly to the hiring managers at {job.company}.
                 </p>
@@ -231,7 +230,7 @@ export default function PublicJobPortalPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold">Full Name *</label>
+                    <label className="text-[13px] font-medium">Full name</label>
                     <Input
                       required
                       placeholder="Jane Doe"
@@ -240,7 +239,7 @@ export default function PublicJobPortalPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold">Email Address *</label>
+                    <label className="text-[13px] font-medium">Email address</label>
                     <Input
                       type="email"
                       required
@@ -252,11 +251,11 @@ export default function PublicJobPortalPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">
-                    Referring Agency / Vendor (Optional)
+                  <label className="text-xs font-medium">
+                    Referring agency or vendor
                   </label>
                   <Input
-                    placeholder="Leave blank if direct applicant, or enter agency name"
+                    placeholder="Leave blank if you applied directly"
                     value={vendorName}
                     onChange={(e) => setVendorName(e.target.value)}
                   />
@@ -264,7 +263,7 @@ export default function PublicJobPortalPage() {
 
                 {/* Resume Upload Box */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Resume PDF *</label>
+                  <label className="text-xs font-medium">Resume PDF *</label>
                   <div className="border-2 border-dashed rounded-xl p-6 text-center hover:bg-muted/30 transition-colors cursor-pointer relative">
                     <input
                       type="file"
@@ -279,13 +278,13 @@ export default function PublicJobPortalPage() {
                       </div>
                       <div className="text-xs">
                         {file ? (
-                          <span className="font-semibold text-primary flex items-center gap-1">
+                          <span className="font-medium text-primary flex items-center gap-1">
                             <FileText className="w-3.5 h-3.5" />
                             {file.name}
                           </span>
                         ) : (
                           <>
-                            <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                            <span className="font-medium text-primary">Click to upload</span> or drag and drop
                             <p className="text-muted-foreground text-[11px]">PDF only (Max 15MB)</p>
                           </>
                         )}

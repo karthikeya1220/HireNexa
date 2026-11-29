@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { AnimatePresence } from "framer-motion"
 import { Plus, Briefcase, Search, Filter, ArrowUpDown, List } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -12,7 +11,6 @@ import { toast } from "@/components/ui/use-toast"
 import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Card, CardContent } from "@/components/ui/card"
-import { motion } from "framer-motion"
 import apiClient from "@/lib/api-client"
 
 // Import components
@@ -237,30 +235,22 @@ export default function JobPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
       >
-        <div className="container mx-auto py-8 px-4 md:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-            <div>
-              <h1 className="text-3xl font-bold">Job Management</h1>
-              <p className="text-muted-foreground">Create and manage your job postings</p>
+        <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="space-y-1">
+              <h1 className="lp-serif text-[28px] leading-tight">Job management</h1>
+              <p className="text-sm text-muted-foreground">Create and manage your job postings</p>
             </div>
-            <Button
-              onClick={() => router.push("/create-job")}
-              className="flex items-center bg-gradient-to-r from-primary to-primary/80 shadow-md hover:shadow-lg transition-all"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create New Job
+            <Button onClick={() => router.push("/create-job")}>
+              <Plus size={16} strokeWidth={1.5} className="mr-2" />
+              Create new job
             </Button>
           </div>
 
@@ -270,7 +260,7 @@ export default function JobPage() {
                 <div className="relative w-full sm:w-auto flex-1 max-w-md">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
-                    placeholder="Search jobs..."
+                    placeholder="Search jobs"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-9"
@@ -282,11 +272,11 @@ export default function JobPage() {
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" className="flex items-center">
                         <Filter className="w-4 h-4 mr-2" />
-                        {statusFilter === "all" ? "All Status" : statusFilter === "active" ? "Active" : "Inactive"}
+                        {statusFilter === "all" ? "All statuses" : statusFilter === "active" ? "Active" : "Inactive"}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setStatusFilter("all")}>All Status</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setStatusFilter("all")}>All statuses</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => setStatusFilter("active")}>Active</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => setStatusFilter("inactive")}>Inactive</DropdownMenuItem>
                     </DropdownMenuContent>
@@ -296,12 +286,12 @@ export default function JobPage() {
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" className="flex items-center">
                         <ArrowUpDown className="w-4 h-4 mr-2" />
-                        {sortOrder === "newest" ? "Newest First" : "Oldest First"}
+                        {sortOrder === "newest" ? "Newest first" : "Oldest first"}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setSortOrder("newest")}>Newest First</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setSortOrder("oldest")}>Oldest First</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setSortOrder("newest")}>Newest first</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setSortOrder("oldest")}>Oldest first</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
 
@@ -314,12 +304,12 @@ export default function JobPage() {
                     {viewMode === "grid" ? (
                       <>
                         <List className="w-4 h-4 mr-2" />
-                        List View
+                        List view
                       </>
                     ) : (
                       <>
                         <Briefcase className="w-4 h-4 mr-2" />
-                        Grid View
+                        Grid view
                       </>
                     )}
                   </Button>
@@ -343,8 +333,7 @@ export default function JobPage() {
             />
           ) : (
             <>
-              <AnimatePresence>
-                <div
+              <div
                   className={
                     viewMode === "grid" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" : "grid gap-4"
                   }
@@ -359,7 +348,6 @@ export default function JobPage() {
                     />
                   ))}
                 </div>
-              </AnimatePresence>
 
               <JobPagination
                 currentPage={currentPage}
@@ -370,7 +358,7 @@ export default function JobPage() {
             </>
           )}
         </div>
-      </motion.div>
+      </div>
 
       <JobDetailsSheet
         job={selectedJob}

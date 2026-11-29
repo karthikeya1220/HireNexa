@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export function JobCardSkeleton() {
   return (
-    <div className="p-6 rounded-lg border animate-pulse">
+    <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex justify-between items-start">
         <div className="space-y-3 w-full">
           <Skeleton className="h-6 w-3/4" />

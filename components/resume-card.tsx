@@ -15,31 +15,31 @@ interface ResumeCardProps {
 
 export function ResumeCard({ candidateName, uploadDate, fileUrl, education, experience }: ResumeCardProps) {
   return (
-    <Card className="overflow-hidden border border-violet-200/50 dark:border-violet-800/50 hover:shadow-md transition-all duration-200">
+    <Card className="overflow-hidden border-border bg-card transition-colors duration-150 hover:border-muted-foreground/30">
       <CardContent className="p-0">
         <div className="p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
             <div>
-              <h3 className="text-lg font-semibold text-violet-900 dark:text-violet-100">
+              <h3 className="text-lg font-medium text-foreground">
                 {candidateName || "Unnamed Candidate"}
               </h3>
               <div className="flex flex-wrap items-center gap-3 mt-1 text-sm text-muted-foreground">
                 {education && (
                   <div className="flex items-center gap-1">
-                    <GraduationCap className="w-3.5 h-3.5 text-blue-500" />
+                    <GraduationCap className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>{education}</span>
                   </div>
                 )}
                 {experience !== undefined && (
                   <div className="flex items-center gap-1">
-                    <Briefcase className="w-3.5 h-3.5 text-amber-500" />
+                    <Briefcase className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>
                       {experience} {experience === 1 ? "year" : "years"} experience
                     </span>
                   </div>
                 )}
                 <div className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-emerald-500" />
+                  <Calendar className="w-3.5 h-3.5 text-[color:hsl(var(--positive))]" />
                   <span>Uploaded {uploadDate}</span>
                 </div>
               </div>
@@ -47,23 +47,23 @@ export function ResumeCard({ candidateName, uploadDate, fileUrl, education, expe
           </div>
         </div>
 
-        <div className="p-3 flex items-center justify-between bg-violet-50/50 dark:bg-violet-900/10 border-t border-violet-100 dark:border-violet-800/50">
-          <Badge variant="outline" className="bg-white/50 dark:bg-black/20 border-violet-200 dark:border-violet-800">
-            <FileText className="w-3.5 h-3.5 mr-1 text-violet-500" />
+        <div className="p-3 flex items-center justify-between bg-muted/40 border-t border-border">
+          <Badge variant="outline" className="bg-white/50 dark:bg-black/20 border-border">
+            <FileText className="w-3.5 h-3.5 mr-1 text-muted-foreground" />
             Resume
           </Badge>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/20"
+              className="h-8 text-xs border-border hover:bg-muted"
             >
               <Eye className="w-3.5 h-3.5 mr-1.5" />
               View
             </Button>
             <Button
               size="sm"
-              className="h-8 text-xs bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-700 hover:to-blue-700 text-white"
+              className="h-8 text-xs"
               onClick={() => window.open(fileUrl, "_blank")}
             >
               <Download className="w-3.5 h-3.5 mr-1.5" />

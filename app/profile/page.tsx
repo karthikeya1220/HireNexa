@@ -83,7 +83,7 @@ export default function ProfilePage() {
     <div className="container max-w-2xl mx-auto py-8 px-4">
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold">Profile</h1>
+          <h1 className="lp-serif text-[28px] font-normal leading-tight tracking-[-0.015em]">Profile</h1>
           <p className="text-muted-foreground">
             Manage your account settings
           </p>

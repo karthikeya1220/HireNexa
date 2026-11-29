@@ -10,21 +10,20 @@ interface EmptyStateProps {
 
 export function EmptyState({ hasFilters, onCreateJob }: EmptyStateProps) {
   return (
-    <div className="text-center py-16 px-4">
-      <div className="bg-muted/30 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-        <Briefcase className="w-8 h-8 text-muted-foreground" />
+    <div className="rounded-xl border border-dashed border-border px-6 py-16 text-center">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Briefcase size={20} strokeWidth={1.5} />
       </div>
-      <h3 className="text-xl font-semibold mb-2">No Jobs Found</h3>
-      <p className="text-muted-foreground max-w-md mx-auto mb-6">
+      <h3 className="lp-serif text-xl">No jobs found</h3>
+      <p className="mx-auto mt-1 mb-6 max-w-sm text-sm text-muted-foreground">
         {hasFilters ? "Try adjusting your filters or search query" : "Start by creating your first job posting"}
       </p>
       {!hasFilters && (
-        <Button onClick={onCreateJob} className="flex items-center">
-          <Plus className="w-4 h-4 mr-2" />
-          Create New Job
+        <Button onClick={onCreateJob}>
+          <Plus size={16} strokeWidth={1.5} className="mr-2" />
+          Create new job
         </Button>
       )}
     </div>
   )
 }
-

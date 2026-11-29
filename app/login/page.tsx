@@ -3,14 +3,14 @@
 import type React from "react"
 
 import { useEffect, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { ArrowRight, Mail, Shield, Upload, CheckCircle, Sun, Moon, ArrowLeft } from 'lucide-react'
+import { ArrowRight, Mail, Shield, Sun, Moon, ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/context/auth-context"
 import { useTheme } from "next-themes"
+import { Button } from "@/components/ui/button"
 
 export default function LoginPage() {
   const { user } = useAuth()
@@ -88,271 +88,116 @@ export default function LoginPage() {
   // If the magic-link response is being processed, show loading state
   if (hasAuthResponse) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center">
-          <div className="w-16 h-16 relative">
-            <div className="absolute inset-0 rounded-full bg-violet-500 opacity-30 animate-ping"></div>
-            <div className="absolute inset-0 rounded-full border-2 border-violet-500 border-t-transparent animate-spin"></div>
-          </div>
-          <p className="text-foreground mt-6 text-lg">Signing you in...</p>
-        </motion.div>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex flex-col items-center">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" />
+          <p className="mt-5 text-sm text-muted-foreground">Signing you in</p>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
-      {/* Decorative Elements */}
-      <div className="absolute inset-0 -z-10">
-        {theme === "dark" ? (
-          <>
-            {/* Dark mode background elements */}
-            <div className="absolute top-0 left-0 w-full h-full bg-gray-900 z-[-1]"></div>
-            <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-violet-600/10 to-transparent rounded-full filter blur-[80px]"></div>
-            <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-tr from-blue-500/10 to-transparent rounded-full filter blur-[80px]"></div>
-            <div className="absolute inset-0 dot-pattern opacity-[0.03]"></div>
-          </>
-        ) : (
-          <>
-            {/* Light mode background elements - improved for visibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-indigo-100 via-purple-100 to-blue-100 z-[-1]"></div>
-            <div className="absolute inset-0 dot-pattern opacity-10"></div>
-          </>
-        )}
-      </div>
-
-      {/* Header with theme toggle and back button */}
-      <header className="w-full py-4 px-6 flex justify-between items-center relative z-10">
-        <Link 
-          href="/" 
-          className={`flex items-center gap-2 ${theme === "dark" ? "text-white" : "text-gray-800"} hover:opacity-80 transition-opacity`}
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="flex items-center justify-between px-6 py-4">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="text-sm font-medium">Back to Home</span>
+          <ArrowLeft size={15} strokeWidth={1.5} />
+          Back to home
         </Link>
-        
+
         {mounted && (
-          <motion.button
+          <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              theme === "dark" 
-                ? "bg-gray-800 hover:bg-gray-700" 
-                : "bg-white shadow-md hover:bg-gray-50"
-            } backdrop-blur-sm transition-colors`}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label="Toggle theme"
           >
-            {theme === "dark" ? (
-              <Sun className="w-5 h-5 text-yellow-300" />
-            ) : (
-              <Moon className="w-5 h-5 text-gray-700" />
-            )}
-          </motion.button>
+            {theme === "dark" ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
+          </button>
         )}
       </header>
 
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={submitted ? "submitted" : "form"}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5 }}
-              className="w-full"
-            >
-              {/* Logo */}
-              <motion.div
-                className="text-center mb-8"
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <Link href="/" className="inline-flex items-center gap-3">
-                  <div className={`w-14 h-14 ${theme === "dark" ? "bg-gray-800" : "bg-violet-600"} rounded-2xl flex items-center justify-center shadow-xl`}>
-                    <Upload className={`w-7 h-7 ${theme === "dark" ? "text-violet-400" : "text-white"}`} />
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <Link href="/" className="flex items-baseline gap-2">
+              <span className="text-[17px] font-medium tracking-[-0.01em]">HireNexa</span>
+              <span className="figure text-[10px] text-muted-foreground">ATS</span>
+            </Link>
+          </div>
+
+          {!submitted ? (
+            <div className="rounded-xl border border-border bg-card p-6">
+              <h1 className="lp-serif text-2xl">Sign in</h1>
+              <p className="mt-1 text-sm text-muted-foreground">We send a one-time link to your work email</p>
+
+              <form onSubmit={handleSignIn} className="mt-6 space-y-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="email" className="block text-[13px] font-medium">
+                    Email
+                  </label>
+                  <div className="relative">
+                    <Mail
+                      size={15}
+                      strokeWidth={1.5}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <input
+                      type="email"
+                      id="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                      placeholder="you@company.com"
+                      required
+                    />
                   </div>
-                  <span className={`text-3xl font-bold ${theme === "dark" ? "text-white" : "text-gray-800"}`}>ResumeAI</span>
-                </Link>
-              </motion.div>
-
-              {!submitted ? (
-                <motion.div
-                  className={`rounded-2xl backdrop-blur-md shadow-2xl overflow-hidden ${
-                    theme === "dark" 
-                      ? "bg-gray-900/70 border border-gray-800" 
-                      : "bg-white border border-gray-200"
-                  }`}
-                >
-                  <div className="p-8">
-                    <div className="text-center mb-8">
-                      <h1 className={`text-2xl font-bold mb-2 ${theme === "dark" ? "text-white" : "text-gray-800"}`}>Welcome Back</h1>
-                      <p className={`${theme === "dark" ? "text-gray-300" : "text-gray-600"}`}>
-                        Sign in with magic link - no password required
-                      </p>
-                    </div>
-
-                    <form onSubmit={handleSignIn} className="space-y-6">
-                      <div>
-                        <label htmlFor="email" className={`block text-sm font-medium mb-2 ${theme === "dark" ? "text-white" : "text-gray-700"}`}>
-                          Email Address
-                        </label>
-                        <div className="relative">
-                          <input
-                            type="email"
-                            id="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className={`w-full px-4 py-3 rounded-xl pl-12 ${
-                              theme === "dark"
-                                ? "bg-gray-800 border border-gray-700 text-white placeholder-gray-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30"
-                                : "bg-white border border-gray-300 text-gray-800 placeholder-gray-500 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30"
-                            } transition-colors`}
-                            placeholder="john@example.com"
-                            required
-                          />
-                          <Mail className={`absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 ${theme === "dark" ? "text-violet-400" : "text-violet-500"}`} />
-                        </div>
-                      </div>
-
-                      <motion.button
-                        type="submit"
-                        disabled={isLoading}
-                        className="w-full relative py-3 rounded-xl font-medium text-white shadow-lg overflow-hidden"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        {/* Button background with animated gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-blue-500"></div>
-                        
-                        {/* Animated shine effect */}
-                        <motion.div 
-                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                          animate={{ 
-                            x: ["0%", "100%"],
-                            opacity: [0, 0.5, 0]
-                          }}
-                          transition={{ 
-                            duration: 2, 
-                            repeat: Infinity, 
-                            repeatType: "loop",
-                            repeatDelay: 1
-                          }}
-                        />
-                        
-                        {/* Button content */}
-                        <div className="relative flex items-center justify-center">
-                          {isLoading ? (
-                            <motion.div
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              className="flex items-center justify-center"
-                            >
-                              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                            </motion.div>
-                          ) : (
-                            <span className="flex items-center justify-center">
-                              Sign In with Email
-                              <motion.div
-                                animate={{ x: [0, 5, 0] }}
-                                transition={{ duration: 1.5, repeat: Infinity, repeatType: "loop" }}
-                              >
-                                <ArrowRight className="ml-2 w-5 h-5" />
-                              </motion.div>
-                            </span>
-                          )}
-                        </div>
-                      </motion.button>
-                    </form>
-                  </div>
-
-                  <div className={`px-8 py-4 ${theme === "dark" ? "bg-gray-800/70 border-t border-gray-700" : "bg-gray-50 border-t border-gray-200"}`}>
-                    <div className="flex items-center justify-center text-sm">
-                      <Shield className={`w-4 h-4 mr-2 ${theme === "dark" ? "text-violet-400" : "text-violet-500"}`} />
-                      <span className={`${theme === "dark" ? "text-white/80" : "text-gray-600"}`}>
-                        Secure, passwordless sign in
-                      </span>
-                    </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  className={`rounded-2xl backdrop-blur-md shadow-2xl p-8 ${
-                    theme === "dark" 
-                      ? "bg-gray-900/70 border border-gray-800" 
-                      : "bg-white border border-gray-200"
-                  }`}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                >
-                  <motion.div
-                    className="w-20 h-20 mx-auto mb-6 relative"
-                    animate={{
-                      boxShadow: [
-                        "0px 0px 0px rgba(139, 92, 246, 0.3)",
-                        "0px 0px 30px rgba(139, 92, 246, 0.6)",
-                        "0px 0px 0px rgba(139, 92, 246, 0.3)",
-                      ],
-                    }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  >
-                    <div className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 to-blue-500 opacity-20 animate-pulse"></div>
-                    <div className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 to-blue-500 flex items-center justify-center">
-                      <Mail className="w-10 h-10 text-white" />
-                    </div>
-                  </motion.div>
-                  
-                  <h2 className={`text-2xl font-bold mb-3 text-center ${theme === "dark" ? "text-white" : "text-gray-800"}`}>
-                    Check Your Email
-                  </h2>
-                  
-                  <p className={`text-center mb-8 ${theme === "dark" ? "text-white/80" : "text-gray-600"}`}>
-                    We&apos;ve sent a magic link to:
-                    <br />
-                    <span className={`font-medium ${theme === "dark" ? "text-white" : "text-gray-800"}`}>{email}</span>
-                  </p>
-                  
-                  <div className="flex flex-col items-center gap-4">
-                    <motion.button
-                      onClick={() => setSubmitted(false)}
-                      className={`text-sm flex items-center ${theme === "dark" ? "text-violet-400 hover:text-violet-300" : "text-violet-600 hover:text-violet-700"}`}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <ArrowLeft className="w-4 h-4 mr-2" />
-                      Use a different email
-                    </motion.button>
-                    
-                    <div className={`text-xs ${theme === "dark" ? "text-white/60" : "text-gray-500"}`}>
-                      The magic link will expire in 15 minutes
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              <motion.div
-                className="mt-8 text-center"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-              >
-                <div className="flex items-center justify-center mb-3">
-                  <CheckCircle className={`w-4 h-4 mr-2 ${theme === "dark" ? "text-violet-400" : "text-violet-500"}`} />
-                  <span className={`text-sm ${theme === "dark" ? "text-white/80" : "text-gray-600"}`}>
-                    No password to remember
-                  </span>
                 </div>
-                
-                <div className={`text-sm ${theme === "dark" ? "text-white/60" : "text-gray-500"}`}>
-                  Accounts are provisioned by an administrator
-                </div>
-              </motion.div>
-            </motion.div>
-          </AnimatePresence>
+
+                <Button type="submit" disabled={isLoading} className="w-full">
+                  {isLoading ? (
+                    "Sending link"
+                  ) : (
+                    <>
+                      Send magic link
+                      <ArrowRight size={15} strokeWidth={1.5} className="ml-2" />
+                    </>
+                  )}
+                </Button>
+              </form>
+
+              <div className="mt-5 flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                <Shield size={14} strokeWidth={1.5} />
+                Passwordless sign in
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <Mail size={18} strokeWidth={1.5} />
+              </div>
+              <h1 className="lp-serif text-2xl">Check your email</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                We sent a sign-in link to <span className="text-foreground">{email}</span>
+              </p>
+
+              <button
+                onClick={() => setSubmitted(false)}
+                className="mt-5 inline-flex items-center gap-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ArrowLeft size={14} strokeWidth={1.5} />
+                Use a different email
+              </button>
+
+              <p className="mt-4 text-xs text-muted-foreground">The link expires in 15 minutes</p>
+            </div>
+          )}
+
+          <p className="mt-6 text-xs text-muted-foreground">Accounts are provisioned by an administrator</p>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

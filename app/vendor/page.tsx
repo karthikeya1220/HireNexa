@@ -3,7 +3,6 @@
 import type React from "react"
 
 import { useState, useEffect, memo } from "react"
-import { motion, AnimatePresence } from "framer-motion"
 import {
   Plus,
   MapPin,
@@ -13,8 +12,6 @@ import {
   Building2,
   User,
   Calendar,
-  CheckCircle,
-  XCircle,
   Edit,
   ArrowUpDown,
   Filter,
@@ -195,18 +192,18 @@ const VendorDetailsSheet = memo(
         <SheetContent className="w-full sm:max-w-2xl overflow-y-auto p-6">
           <SheetHeader className="mb-6 space-y-3">
             <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16 border-2 border-primary/10">
-                <AvatarFallback className="bg-primary/10 text-primary text-xl font-semibold">
+              <Avatar className="h-16 w-16 border-2 border-border">
+                <AvatarFallback className="bg-muted text-muted-foreground lp-serif text-xl">
                   {getInitials(editData.selectedVendor.name)}
                 </AvatarFallback>
               </Avatar>
               <div className="space-y-1">
-                <SheetTitle className="text-2xl font-bold">
+                <SheetTitle className="text-xl font-medium">
                   {editData.isEditing ? (
                     <Input
                       value={editData.formState?.name}
                       onChange={(e) => handleInputChange("name", e.target.value)}
-                      className="text-2xl font-bold"
+                      className="text-xl font-medium"
                     />
                   ) : (
                     editData.selectedVendor.name
@@ -215,17 +212,12 @@ const VendorDetailsSheet = memo(
                 <div className="flex items-center gap-2">
                   <Badge
                     variant={editData.selectedVendor.status === "active" ? "outline" : "secondary"}
-                    className={`${
-                      editData.selectedVendor.status === "active"
-                        ? "bg-green-50 text-green-700 hover:bg-green-50 border-green-200"
-                        : "bg-red-50 text-red-700 hover:bg-red-50 border-red-200"
-                    } 
-                      dark:bg-background dark:border-border`}
+                    className="border-border text-muted-foreground"
                   >
                     {editData.selectedVendor.status === "active" ? (
-                      <CheckCircle className="w-3 h-3 mr-1" />
+                      <span className="mr-1.5 h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "hsl(var(--positive))" }} aria-hidden />
                     ) : (
-                      <XCircle className="w-3 h-3 mr-1" />
+                      <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
                     )}
                     {editData.selectedVendor.status}
                   </Badge>
@@ -256,7 +248,7 @@ const VendorDetailsSheet = memo(
                         id="contact_person"
                         value={editData.formState?.contact_person}
                         onChange={(e) => handleInputChange("contact_person", e.target.value)}
-                        className="border-border/60"
+                        className="border-border"
                       />
                     </div>
                     <div className="space-y-2">
@@ -268,7 +260,7 @@ const VendorDetailsSheet = memo(
                         type="email"
                         value={editData.formState?.email}
                         onChange={(e) => handleInputChange("email", e.target.value)}
-                        className="border-border/60"
+                        className="border-border"
                       />
                     </div>
                     <div className="space-y-2">
@@ -279,7 +271,7 @@ const VendorDetailsSheet = memo(
                         id="phone"
                         value={editData.formState?.phone}
                         onChange={(e) => handleInputChange("phone", e.target.value)}
-                        className="border-border/60"
+                        className="border-border"
                       />
                     </div>
                     <div className="space-y-2">
@@ -290,7 +282,7 @@ const VendorDetailsSheet = memo(
                         value={editData.formState?.status}
                         onValueChange={(value) => handleInputChange("status", value as "active" | "inactive")}
                       >
-                        <SelectTrigger className="border-border/60">
+                        <SelectTrigger className="border-border">
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
                         <SelectContent>
@@ -309,7 +301,7 @@ const VendorDetailsSheet = memo(
                       id="address"
                       value={editData.formState?.address}
                       onChange={(e) => handleInputChange("address", e.target.value)}
-                      className="border-border/60"
+                      className="border-border"
                     />
                   </div>
 
@@ -322,7 +314,7 @@ const VendorDetailsSheet = memo(
                         id="state"
                         value={editData.formState?.state}
                         onChange={(e) => handleInputChange("state", e.target.value)}
-                        className="border-border/60"
+                        className="border-border"
                       />
                     </div>
                     <div className="space-y-2">
@@ -333,7 +325,7 @@ const VendorDetailsSheet = memo(
                         id="country"
                         value={editData.formState?.country}
                         onChange={(e) => handleInputChange("country", e.target.value)}
-                        className="border-border/60"
+                        className="border-border"
                       />
                     </div>
                   </div>
@@ -341,10 +333,10 @@ const VendorDetailsSheet = memo(
               ) : (
                 <div className="space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+                    <Card className="border-border bg-card">
                       <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium flex items-center">
-                          <User className="w-4 h-4 mr-2 text-primary/70" />
+                          <User className="w-4 h-4 mr-2 text-muted-foreground" />
                           Contact Information
                         </CardTitle>
                       </CardHeader>
@@ -370,10 +362,10 @@ const VendorDetailsSheet = memo(
                       </CardContent>
                     </Card>
 
-                    <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+                    <Card className="border-border bg-card">
                       <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium flex items-center">
-                          <Globe className="w-4 h-4 mr-2 text-primary/70" />
+                          <Globe className="w-4 h-4 mr-2 text-muted-foreground" />
                           Location
                         </CardTitle>
                       </CardHeader>
@@ -398,34 +390,29 @@ const VendorDetailsSheet = memo(
                     </Card>
                   </div>
 
-                  <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+                  <Card className="border-border bg-card">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium flex items-center">
-                        <Briefcase className="w-4 h-4 mr-2 text-primary/70" />
+                        <Briefcase className="w-4 h-4 mr-2 text-muted-foreground" />
                         Business Information
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="flex items-center justify-between py-2 border-b border-border/30">
+                      <div className="flex items-center justify-between py-2 border-b border-border">
                         <span className="text-sm">Vendor Status</span>
                         <Badge
                           variant={editData.selectedVendor.status === "active" ? "outline" : "secondary"}
-                          className={`${
-                            editData.selectedVendor.status === "active"
-                              ? "bg-green-50 text-green-700 hover:bg-green-50 border-green-200"
-                              : "bg-red-50 text-red-700 hover:bg-red-50 border-red-200"
-                          } 
-                            dark:bg-background dark:border-border`}
+                          className="border-border text-muted-foreground"
                         >
                           {editData.selectedVendor.status === "active" ? (
-                            <CheckCircle className="w-3 h-3 mr-1" />
+                            <span className="mr-1.5 h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "hsl(var(--positive))" }} aria-hidden />
                           ) : (
-                            <XCircle className="w-3 h-3 mr-1" />
+                            <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
                           )}
                           {editData.selectedVendor.status}
                         </Badge>
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-border/30">
+                      <div className="flex items-center justify-between py-2 border-b border-border">
                         <span className="text-sm">Vendor ID</span>
                         <span className="text-sm font-mono">{editData.selectedVendor._id.substring(0, 12)}</span>
                       </div>
@@ -440,10 +427,10 @@ const VendorDetailsSheet = memo(
             </TabsContent>
 
             <TabsContent value="history" className="space-y-6">
-              <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center">
-                    <Clock className="w-4 h-4 mr-2 text-primary/70" />
+                    <Clock className="w-4 h-4 mr-2 text-muted-foreground" />
                     Vendor History
                   </CardTitle>
                 </CardHeader>
@@ -474,7 +461,7 @@ const VendorDetailsSheet = memo(
                 </CardContent>
               </Card>
 
-              <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium">Activity Log</CardTitle>
                 </CardHeader>
@@ -632,51 +619,24 @@ export default function VendorPage() {
       }
     })
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-      },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
-  }
-
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
       >
-        <div className="container mx-auto py-8 px-4 md:px-6">
+        <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-8">
           <div className="flex flex-col gap-6 mb-8">
             <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-              <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                  Vendor Management
-                </h1>
-                <p className="text-muted-foreground">Manage your vendor relationships and partnerships</p>
+              <div className="space-y-1">
+                <h1 className="lp-serif text-[28px] leading-tight">Vendors</h1>
+                <p className="text-sm text-muted-foreground">Manage your vendor relationships and partnerships</p>
               </div>
-              <Button
-                onClick={() => router.push("/create-vendor")}
-                className="flex items-center w-full md:w-auto bg-primary hover:bg-primary/90 text-white"
-                size="lg"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add New Vendor
+              <Button onClick={() => router.push("/create-vendor")} className="w-full md:w-auto">
+                <Plus size={16} strokeWidth={1.5} className="mr-2" />
+                Add vendor
               </Button>
             </div>
 
@@ -686,26 +646,26 @@ export default function VendorPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   type="text"
-                  placeholder="Search vendors by name, contact person, email, location..."
+                  placeholder="Search vendors"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 border-border/60 bg-background/50 backdrop-blur-sm"
+                  className="pl-10"
                 />
               </div>
 
               {/* Filters */}
               <div className="flex gap-2">
                 <Select value={statusFilter} onValueChange={(value: StatusFilterType) => setStatusFilter(value)}>
-                  <SelectTrigger className="w-full border-border/60 bg-background/50 backdrop-blur-sm">
+                  <SelectTrigger className="w-full">
                     <div className="flex items-center">
-                      <Filter className="w-4 h-4 mr-2 text-primary/70" />
+                      <Filter className="w-4 h-4 mr-2 text-muted-foreground" />
                       <SelectValue placeholder="Filter by status" />
                     </div>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Statuses</SelectItem>
-                    <SelectItem value="active">Active Only</SelectItem>
-                    <SelectItem value="inactive">Inactive Only</SelectItem>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -713,9 +673,9 @@ export default function VendorPage() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="outline"
-                      className="flex items-center border-border/60 bg-background/50 backdrop-blur-sm"
+                      className="flex items-center"
                     >
-                      <ArrowUpDown className="w-4 h-4 mr-2 text-primary/70" />
+                      <ArrowUpDown className="w-4 h-4 mr-2 text-muted-foreground" />
                       Sort
                     </Button>
                   </DropdownMenuTrigger>
@@ -736,41 +696,36 @@ export default function VendorPage() {
           </div>
 
           {isLoading ? (
-            <motion.div
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-              initial="hidden"
-              animate="show"
-              variants={containerVariants}
-            >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <motion.div key={i} variants={itemVariants}>
-                  <Card className="overflow-hidden border-border/40 bg-card/50 backdrop-blur-sm">
+                <div key={i}>
+                  <Card className="overflow-hidden border-border bg-card">
                     <div className="p-6 space-y-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-muted animate-pulse" />
+                        <div className="h-10 w-10 rounded-full bg-muted " />
                         <div className="space-y-2 flex-1">
-                          <div className="h-5 bg-muted rounded-md animate-pulse w-3/4" />
-                          <div className="h-4 bg-muted rounded-md animate-pulse w-1/2" />
+                          <div className="h-5 bg-muted rounded-md  w-3/4" />
+                          <div className="h-4 bg-muted rounded-md  w-1/2" />
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <div className="h-4 bg-muted rounded-md animate-pulse w-full" />
-                        <div className="h-4 bg-muted rounded-md animate-pulse w-5/6" />
-                        <div className="h-4 bg-muted rounded-md animate-pulse w-4/6" />
+                        <div className="h-4 bg-muted rounded-md  w-full" />
+                        <div className="h-4 bg-muted rounded-md  w-5/6" />
+                        <div className="h-4 bg-muted rounded-md  w-4/6" />
                       </div>
                     </div>
                   </Card>
-                </motion.div>
-              ))}
-            </motion.div>
-          ) : filteredVendors.length === 0 ? (
-            <Card className="w-full border-border/40 bg-card/50 backdrop-blur-sm">
-              <CardContent className="flex flex-col items-center justify-center py-12">
-                <div className="rounded-full bg-primary/10 p-4 mb-4">
-                  <Building2 className="w-12 h-12 text-primary/70" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">
-                  {searchQuery || statusFilter !== "all" ? "No matching vendors found" : "No Vendors Found"}
+              ))}
+            </div>
+          ) : filteredVendors.length === 0 ? (
+            <Card className="w-full border-border bg-card">
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <div className="rounded-full bg-muted p-4 mb-4">
+                  <Building2 className="w-12 h-12 text-muted-foreground" />
+                </div>
+                <h3 className="lp-serif text-xl mb-2">
+                  {searchQuery || statusFilter !== "all" ? "No matching vendors" : "No vendors yet"}
                 </h3>
                 <p className="text-muted-foreground text-center max-w-md mb-6">
                   {searchQuery || statusFilter !== "all"
@@ -781,30 +736,24 @@ export default function VendorPage() {
                   onClick={() => router.push("/create-vendor")}
                   className="bg-primary hover:bg-primary/90 text-white"
                 >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add New Vendor
+                  <Plus size={16} strokeWidth={1.5} className="mr-2" />
+                  Add vendor
                 </Button>
               </CardContent>
             </Card>
           ) : (
-            <motion.div
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-              initial="hidden"
-              animate="show"
-              variants={containerVariants}
-            >
-              <AnimatePresence>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {filteredVendors.map((vendor) => (
-                  <motion.div key={vendor._id} variants={itemVariants} layout>
+                  <div key={vendor._id}>
                     <Card
-                      className="overflow-hidden border-border/40 hover:border-primary/60 cursor-pointer transition-all duration-300 bg-card/50 backdrop-blur-sm hover:shadow-md hover:shadow-primary/5"
+                      className="overflow-hidden border-border hover:border-muted-foreground/40 cursor-pointer transition-colors duration-150 bg-card "
                       onClick={() => handleVendorClick(vendor)}
                     >
                       <CardHeader className="pb-2">
                         <div className="flex justify-between items-start">
                           <div className="flex items-center gap-3">
-                            <Avatar className="h-10 w-10 border border-primary/10">
-                              <AvatarFallback className="bg-primary/10 text-primary">
+                            <Avatar className="h-10 w-10 border border-border">
+                              <AvatarFallback className="bg-muted text-muted-foreground">
                                 {getInitials(vendor.name)}
                               </AvatarFallback>
                             </Avatar>
@@ -815,17 +764,12 @@ export default function VendorPage() {
                           </div>
                           <Badge
                             variant={vendor.status === "active" ? "outline" : "secondary"}
-                            className={`${
-                              vendor.status === "active"
-                                ? "bg-green-50 text-green-700 hover:bg-green-50 border-green-200"
-                                : "bg-red-50 text-red-700 hover:bg-red-50 border-red-200"
-                            } 
-                              dark:bg-background dark:border-border`}
+                            className="border-border text-muted-foreground"
                           >
                             {vendor.status === "active" ? (
-                              <CheckCircle className="w-3 h-3 mr-1" />
+                              <span className="mr-1.5 h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "hsl(var(--positive))" }} aria-hidden />
                             ) : (
-                              <XCircle className="w-3 h-3 mr-1" />
+                              <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
                             )}
                             {vendor.status}
                           </Badge>
@@ -834,36 +778,35 @@ export default function VendorPage() {
                       <CardContent className="pb-2">
                         <div className="space-y-2 text-sm">
                           <div className="flex items-center text-muted-foreground">
-                            <Mail className="w-4 h-4 mr-2 flex-shrink-0 text-primary/50" />
+                            <Mail className="w-4 h-4 mr-2 flex-shrink-0 text-muted-foreground" />
                             <span className="truncate">{vendor.email}</span>
                           </div>
                           <div className="flex items-center text-muted-foreground">
-                            <Phone className="w-4 h-4 mr-2 flex-shrink-0 text-primary/50" />
+                            <Phone className="w-4 h-4 mr-2 flex-shrink-0 text-muted-foreground" />
                             <span>{vendor.phone}</span>
                           </div>
                           <div className="flex items-center text-muted-foreground">
-                            <MapPin className="w-4 h-4 mr-2 flex-shrink-0 text-primary/50" />
+                            <MapPin className="w-4 h-4 mr-2 flex-shrink-0 text-muted-foreground" />
                             <span>
                               {vendor.state}, {vendor.country}
                             </span>
                           </div>
                         </div>
                       </CardContent>
-                      <CardFooter className="pt-2 text-xs text-muted-foreground border-t border-border/30 mt-2 flex justify-between">
+                      <CardFooter className="pt-2 text-xs text-muted-foreground border-t border-border mt-2 flex justify-between">
                         <div className="flex items-center">
                           <Calendar className="w-3 h-3 mr-1" />
                           Added {new Date(vendor.created_at).toLocaleDateString()}
                         </div>
-                        <div className="flex items-center text-primary/70 font-medium">
+                        <div className="flex items-center text-muted-foreground font-medium">
                           View Details
                           <ChevronRight className="w-3 h-3 ml-1" />
                         </div>
                       </CardFooter>
                     </Card>
-                  </motion.div>
+                  </div>
                 ))}
-              </AnimatePresence>
-            </motion.div>
+            </div>
           )}
         </div>
         <VendorDetailsSheet
@@ -871,7 +814,7 @@ export default function VendorPage() {
           setEditData={setEditData}
           setVendors={setVendors}
         />
-      </motion.div>
+      </div>
     </div>
   )
 }

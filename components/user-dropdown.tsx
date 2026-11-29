@@ -65,7 +65,7 @@ export function UserDropdown({ user }: UserDropdownProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="absolute right-0 mt-2 w-64 rounded-lg border bg-background shadow-lg"
+            className="absolute right-0 mt-2 w-64 rounded-lg border border-border bg-popover"
           >
             <div className="p-3 border-b">
               <p className="text-sm font-medium">{user?.email}</p>

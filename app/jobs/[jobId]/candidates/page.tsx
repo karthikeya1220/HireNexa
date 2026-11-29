@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { useParams } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import {
@@ -596,7 +595,7 @@ export default function CandidatesPage() {
       <div className="bg-muted/30 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
         <User className="w-8 h-8 text-muted-foreground" />
       </div>
-      <h3 className="text-xl font-semibold mb-2">No Candidates Found</h3>
+      <h3 className="lp-serif text-xl mb-2">No Candidates Found</h3>
       <p className="text-muted-foreground max-w-md mx-auto mb-6">
         {searchQuery || statusFilter !== "all"
           ? "Try adjusting your filters or search query"
@@ -610,12 +609,8 @@ export default function CandidatesPage() {
   )
 
   const CandidateCard = ({ candidate }: { candidate: Candidate }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.2 }}
-      className="rounded-lg border hover:border-primary hover:shadow-md transition-all cursor-pointer p-6"
+    <div
+      className="cursor-pointer rounded-xl border border-border bg-card p-5 transition-colors hover:border-muted-foreground/30"
       onClick={() => setSelectedCandidate(candidate)}
     >
       <div className="flex justify-between items-start">
@@ -630,7 +625,7 @@ export default function CandidatesPage() {
             </AvatarFallback>
           </Avatar>
           <div>
-            <h3 className="text-xl font-semibold">{candidate.name}</h3>
+            <h3 className="lp-serif text-xl">{candidate.name}</h3>
             <div className="flex items-center text-muted-foreground">
               <Mail className="w-3.5 h-3.5 mr-1.5" />
               {candidate.email}
@@ -638,7 +633,7 @@ export default function CandidatesPage() {
 
             <div className="mt-4">
               <div className="flex items-center gap-2 mb-2">
-                <div className="text-2xl font-bold text-primary">{candidate.matchAnalysis.matchPercentage}%</div>
+                <div className="text-xl font-medium text-primary">{candidate.matchAnalysis.matchPercentage}%</div>
                 <div className="text-sm text-muted-foreground">Match Score</div>
               </div>
               <Progress value={candidate.matchAnalysis.matchPercentage} className="h-2 w-full max-w-xs" />
@@ -669,7 +664,7 @@ export default function CandidatesPage() {
             <Badge
               key={index}
               variant="secondary"
-              className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"
+              className="border border-border text-[color:hsl(var(--positive))]"
             >
               {skill}
             </Badge>
@@ -683,8 +678,8 @@ export default function CandidatesPage() {
           <span
             className={
               candidate.matchAnalysis.experienceMatch
-                ? "text-green-600 flex items-center"
-                : "text-yellow-600 flex items-center"
+                ? "text-[color:hsl(var(--positive))] flex items-center"
+                : "text-[color:hsl(var(--warning))] flex items-center"
             }
           >
             <Briefcase className="w-3.5 h-3.5 mr-1" />
@@ -693,8 +688,8 @@ export default function CandidatesPage() {
           <span
             className={
               candidate.matchAnalysis.educationMatch
-                ? "text-green-600 flex items-center"
-                : "text-yellow-600 flex items-center"
+                ? "text-[color:hsl(var(--positive))] flex items-center"
+                : "text-[color:hsl(var(--warning))] flex items-center"
             }
           >
             <GraduationCap className="w-3.5 h-3.5 mr-1" />
@@ -723,7 +718,7 @@ export default function CandidatesPage() {
           </div>
         </div>
       )}
-    </motion.div>
+    </div>
   )
 
   const toggleSort = (type: "match" | "name" | "date") => {
@@ -750,49 +745,44 @@ export default function CandidatesPage() {
   }, [statusFilter, candidates.length, jobId, refreshCandidates]);
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      >
-        <div className="container mx-auto py-8 px-4 md:px-8">
-          <Button variant="ghost" className="mb-6 group" onClick={() => router.back()}>
-            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Job Details
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
+        >
+        <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-8">
+          <Button variant="ghost" className="mb-6 -ml-2 text-muted-foreground" onClick={() => router.back()}>
+            <ArrowLeft size={16} strokeWidth={1.5} className="mr-2" />
+            Back to job
           </Button>
 
           {jobDetails && (
-            <Card className="mb-8 bg-gradient-to-r from-primary/5 to-transparent border-primary/20">
+            <Card className="mb-8 border-border bg-card">
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row justify-between gap-4">
                   <div>
-                    <h2 className="text-2xl font-bold mb-1">{jobDetails.title}</h2>
+                    <h2 className="text-xl font-medium mb-1">{jobDetails.title}</h2>
                     <div className="flex items-center text-muted-foreground mb-4">
                       <Building className="w-4 h-4 mr-2" />
                       {jobDetails.company} • {jobDetails.location}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                      <Badge variant="outline" className="font-normal text-muted-foreground">
                         {jobDetails.employment_type}
                       </Badge>
-                      <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                      <Badge variant="outline" className="font-normal text-muted-foreground">
                         {jobDetails.experience_required}
                       </Badge>
-                      <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                      <Badge variant="outline" className="font-normal text-muted-foreground">
                         {jobDetails.mode_of_work}
                       </Badge>
                     </div>
                   </div>
                   <div className="flex flex-col items-end justify-center">
                     <div className="text-sm text-muted-foreground mb-1">Matching Candidates</div>
-                    <div className="text-3xl font-bold">{candidates.length}</div>
+                    <div className="lp-serif text-[28px] font-normal leading-tight tracking-[-0.015em]">{candidates.length}</div>
                     {duplicatesRemoved > 0 && (
                       <div className="text-xs text-muted-foreground mt-1">
                         {duplicatesRemoved} duplicate profile{duplicatesRemoved !== 1 ? "s" : ""} filtered out
@@ -811,7 +801,7 @@ export default function CandidatesPage() {
           />
 
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-            <h1 className="text-3xl font-bold">Relevant Candidates</h1>
+            <h1 className="lp-serif text-[28px] font-normal leading-tight tracking-[-0.015em]">Relevant Candidates</h1>
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
@@ -826,9 +816,9 @@ export default function CandidatesPage() {
                 variant="default"
                 size="sm"
                 onClick={() => router.push(`/jobs/${jobId}/triage`)}
-                className="gap-1.5 text-xs bg-primary font-semibold shadow-sm"
+                className="gap-1.5 text-xs font-medium"
               >
-                <Zap className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                <Zap size={13} strokeWidth={1.5} className="text-[color:hsl(var(--warning))]" />
                 Fast Triage Queue
               </Button>
               <Separator orientation="vertical" className="h-6 mx-1 hidden sm:block" />
@@ -994,7 +984,7 @@ export default function CandidatesPage() {
           ) : isAnalyzing ? (
             <div className="text-center py-16">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Analyzing Candidates</h3>
+              <h3 className="lp-serif text-xl mb-2">Analyzing Candidates</h3>
               <p className="text-muted-foreground max-w-md mx-auto">
                 Our AI is analyzing resumes to find the best matches for this job position
               </p>
@@ -1009,8 +999,7 @@ export default function CandidatesPage() {
             />
           ) : (
             <>
-              <AnimatePresence>
-                {currentView === "list" ? (
+              {currentView === "list" ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {paginatedCandidates.map((candidate) => (
                       <CandidateCard key={candidate.filename} candidate={candidate} />
@@ -1019,8 +1008,6 @@ export default function CandidatesPage() {
                 ) : (
                   <CandidateGridView candidates={paginatedCandidates} onSelectCandidate={setSelectedCandidate} />
                 )}
-              </AnimatePresence>
-
               {filteredAndSortedCandidates.length > CANDIDATES_PER_PAGE && (
                 <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
               )}
@@ -1040,7 +1027,7 @@ export default function CandidatesPage() {
             onUpdate={refreshCandidates}
           />
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

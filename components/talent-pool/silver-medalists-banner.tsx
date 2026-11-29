@@ -72,18 +72,18 @@ export function SilverMedalistsBanner({ jobId, onCandidateReengaged }: SilverMed
   if (loading || medalists.length === 0) return null
 
   return (
-    <Card className="border-amber-500/30 bg-amber-500/5 mb-6 overflow-hidden">
+    <Card className="mb-6 overflow-hidden border-[color:hsl(var(--accent)/0.3)] bg-[color:hsl(var(--accent)/0.04)]">
       <CardContent className="p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-              <Star className="w-4 h-4 fill-amber-500" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color:hsl(var(--accent)/0.12)] text-[color:hsl(var(--accent))]">
+              <Star size={15} strokeWidth={1.5} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
                 {medalists.length} Silver Medalist{medalists.length !== 1 ? "s" : ""} Found in Past Talent Pool
-                <Badge variant="outline" className="text-[10px] bg-background border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono">
-                  High Re-engagement Affinity
+                <Badge variant="outline" className="border-[color:hsl(var(--accent)/0.3)] bg-background text-[10px] font-normal text-[color:hsl(var(--accent))]">
+                  High re-engagement affinity
                 </Badge>
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -123,9 +123,9 @@ export function SilverMedalistsBanner({ jobId, onCandidateReengaged }: SilverMed
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-foreground truncate max-w-[150px]">{m.name}</span>
-                      <span className="font-bold text-amber-600 dark:text-amber-400 font-mono">
-                        {m.affinityScore}% Fit
+                      <span className="font-medium text-foreground truncate max-w-[150px]">{m.name}</span>
+                      <span className="figure" style={{ color: "hsl(var(--accent))" }}>
+                        {m.affinityScore}% fit
                       </span>
                     </div>
                     <div className="text-[11px] text-muted-foreground">
@@ -151,7 +151,7 @@ export function SilverMedalistsBanner({ jobId, onCandidateReengaged }: SilverMed
                   >
                     {isReengaged ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-500" />
+                        <Check className="w-3 h-3 text-[color:hsl(var(--positive))]" />
                         Re-engaged
                       </>
                     ) : isLoading ? (

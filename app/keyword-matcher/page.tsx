@@ -3,14 +3,12 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/context/auth-context"
 import { Input } from "@/components/ui/input"
-import { Search, Briefcase, GraduationCap, MapPin, FileText, Filter, X, Sparkles } from "lucide-react"
+import { Search, Filter, X } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { motion, AnimatePresence } from "framer-motion"
 import { useMediaQuery } from "@/hooks/use-media-query"
-import { Badge } from "@/components/ui/badge"
 import { FilterSection } from "@/components/filter-section"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ResumeCard } from "@/components/keyword-matcher/resume-card"
 import { ResumeDetailsDialog } from "@/components/keyword-matcher/resume-details-dialog"
@@ -373,295 +371,229 @@ export default function KeywordMatcherPage() {
     selectedExperience.length +
     (activeTab !== "all" ? 1 : 0)
 
+  const chipClass =
+    "inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-muted-foreground/40 hover:text-foreground"
+
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
-      {/* Add Dashboard Sidebar */}
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      {/* Main content area */}
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-          paddingLeft: isMobile ? "0" : isSidebarOpen ? "0.5rem" : "0.5rem",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
       >
-        <div className="py-8 px-4 md:px-6 max-w-[1400px] mx-auto">
-          {/* Header Section with gradient background */}
-          <div className="mb-8 relative overflow-hidden rounded-xl bg-gradient-to-br from-violet-500/10 via-violet-400/5 to-blue-500/10 p-4 sm:p-8 border border-violet-200/20 dark:border-violet-800/20 shadow-sm">
-            <div className="absolute inset-0 bg-grid-white/10 [mask-image:linear-gradient(0deg,transparent,#fff,transparent)]"></div>
-            <div className="relative z-10">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-br from-violet-700 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:to-blue-400">
-                    Resume Keyword Matcher
-                  </h1>
-                  <p className="text-muted-foreground mt-2 max-w-2xl text-sm sm:text-base">
-                    Find the perfect candidates by matching resumes with your required skills and qualifications. Our
-                    AI-powered system analyzes resumes to identify the best matches.
-                  </p>
-                </div>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                  <Badge
-                    variant="outline"
-                    className="px-3 py-1.5 text-sm font-medium border-violet-200 dark:border-violet-800 bg-white/50 dark:bg-black/20 backdrop-blur-sm"
-                  >
-                    <FileText className="w-3.5 h-3.5 mr-1.5 text-violet-500" />
-                    {resumes.length} Total Resumes
-                  </Badge>
-                  <Badge
-                    variant="secondary"
-                    className="px-3 py-1.5 text-sm font-medium bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-300"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 mr-1.5 text-violet-500" />
-                    {filteredResumes.length} Matches Found
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Active filters */}
-              {totalFiltersCount > 0 && (
-                <div className="mt-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Filter className="w-4 h-4 text-violet-500" />
-                    <span className="text-sm font-medium text-violet-700 dark:text-violet-300">Active Filters:</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearAllFilters}
-                      className="text-xs h-6 px-2 text-muted-foreground hover:text-destructive"
-                    >
-                      Clear All
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedKeywords.map((keyword) => (
-                      <Badge
-                        key={`keyword-${keyword}`}
-                        variant="outline"
-                        className="px-2.5 py-1 cursor-pointer bg-violet-50 dark:bg-violet-900/30 border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-800/50 group"
-                        onClick={() => toggleKeyword(keyword)}
-                      >
-                        <span className="text-violet-700 dark:text-violet-300">{keyword}</span>
-                        <X className="w-3 h-3 ml-1.5 text-violet-400 group-hover:text-violet-700 dark:group-hover:text-violet-300" />
-                      </Badge>
-                    ))}
-                    {selectedEducation.map((edu) => (
-                      <Badge
-                        key={`edu-${edu}`}
-                        variant="outline"
-                        className="px-2.5 py-1 cursor-pointer bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-800/50 group"
-                        onClick={() => setSelectedEducation((prev) => prev.filter((e) => e !== edu))}
-                      >
-                        <GraduationCap className="w-3 h-3 mr-1 text-blue-500" />
-                        <span className="text-blue-700 dark:text-blue-300">{edu}</span>
-                        <X className="w-3 h-3 ml-1.5 text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300" />
-                      </Badge>
-                    ))}
-                    {selectedLocations.map((loc) => (
-                      <Badge
-                        key={`loc-${loc}`}
-                        variant="outline"
-                        className="px-2.5 py-1 cursor-pointer bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-800/50 group"
-                        onClick={() => setSelectedLocations((prev) => prev.filter((l) => l !== loc))}
-                      >
-                        <MapPin className="w-3 h-3 mr-1 text-emerald-500" />
-                        <span className="text-emerald-700 dark:text-emerald-300">{loc}</span>
-                        <X className="w-3 h-3 ml-1.5 text-emerald-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300" />
-                      </Badge>
-                    ))}
-                    {selectedExperience.map((exp) => (
-                      <Badge
-                        key={`exp-${exp}`}
-                        variant="outline"
-                        className="px-2.5 py-1 cursor-pointer bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-800/50 group"
-                        onClick={() => setSelectedExperience((prev) => prev.filter((e) => e !== exp))}
-                      >
-                        <Briefcase className="w-3 h-3 mr-1 text-amber-500" />
-                        <span className="text-amber-700 dark:text-amber-300">{exp}</span>
-                        <X className="w-3 h-3 ml-1.5 text-amber-400 group-hover:text-amber-700 dark:group-hover:text-amber-300" />
-                      </Badge>
-                    ))}
-                    {activeTab !== "all" && (
-                      <Badge
-                        variant="outline"
-                        className="px-2.5 py-1 cursor-pointer bg-purple-50 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-800/50 group"
-                        onClick={() => setActiveTab("all")}
-                      >
-                        <span className="text-purple-700 dark:text-purple-300">Category: {activeTab}</span>
-                        <X className="w-3 h-3 ml-1.5 text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300" />
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )}
+        <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-8">
+          {/* Header */}
+          <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="space-y-1">
+              <h1 className="lp-serif text-[28px] leading-tight">Keyword matcher</h1>
+              <p className="max-w-xl text-sm text-muted-foreground">
+                Match uploaded resumes against the skills and qualifications a role asks for
+              </p>
+            </div>
+            <div className="flex items-center gap-5 text-sm text-muted-foreground">
+              <span>
+                <span className="figure text-foreground">{resumes.length}</span> resumes
+              </span>
+              <span>
+                <span className="figure text-foreground">{filteredResumes.length}</span> matches
+              </span>
             </div>
           </div>
 
-          {/* Main content with filters and results */}
-          <div className="flex flex-col md:flex-row gap-6">
-            {/* Filter Sidebar */}
+          {/* Active filters */}
+          {totalFiltersCount > 0 && (
+            <div className="mb-6 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs text-muted-foreground">Filters</span>
+              {selectedKeywords.map((keyword) => (
+                <button key={`keyword-${keyword}`} className={chipClass} onClick={() => toggleKeyword(keyword)}>
+                  {keyword}
+                  <X size={12} strokeWidth={1.5} />
+                </button>
+              ))}
+              {selectedEducation.map((edu) => (
+                <button
+                  key={`edu-${edu}`}
+                  className={chipClass}
+                  onClick={() => setSelectedEducation((prev) => prev.filter((e) => e !== edu))}
+                >
+                  {edu}
+                  <X size={12} strokeWidth={1.5} />
+                </button>
+              ))}
+              {selectedLocations.map((loc) => (
+                <button
+                  key={`loc-${loc}`}
+                  className={chipClass}
+                  onClick={() => setSelectedLocations((prev) => prev.filter((l) => l !== loc))}
+                >
+                  {loc}
+                  <X size={12} strokeWidth={1.5} />
+                </button>
+              ))}
+              {selectedExperience.map((exp) => (
+                <button
+                  key={`exp-${exp}`}
+                  className={chipClass}
+                  onClick={() => setSelectedExperience((prev) => prev.filter((e) => e !== exp))}
+                >
+                  {exp}
+                  <X size={12} strokeWidth={1.5} />
+                </button>
+              ))}
+              {activeTab !== "all" && (
+                <button className={chipClass} onClick={() => setActiveTab("all")}>
+                  Category: {activeTab}
+                  <X size={12} strokeWidth={1.5} />
+                </button>
+              )}
+              <button
+                onClick={clearAllFilters}
+                className="ml-1 text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
+              >
+                Clear all
+              </button>
+            </div>
+          )}
+
+          {/* Filters and results */}
+          <div className="flex flex-col gap-6 md:flex-row">
             <AnimatePresence>
               {isFilterOpen && (
                 <motion.div
-                  className="md:w-80 flex-shrink-0"
-                  initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: "auto", opacity: 1 }}
-                  exit={{ width: 0, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
+                  className="flex-shrink-0 md:w-64"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
                 >
-                  <Card className="sticky top-8 border border-violet-200/50 dark:border-violet-800/50 overflow-hidden shadow-sm">
-                    <CardContent className="p-0">
-                      {/* Filter Header */}
-                      <div className="flex items-center justify-between p-4 border-b border-violet-100 dark:border-violet-800/50 bg-violet-50/50 dark:bg-violet-900/20">
-                        <div className="flex items-center gap-2">
-                          <Filter className="w-4 h-4 text-violet-500" />
-                          <h2 className="text-base font-semibold text-violet-900 dark:text-violet-100">
-                            Smart Filters
-                          </h2>
+                  <div className="sticky top-8 overflow-hidden rounded-xl border border-border bg-card">
+                    <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                      <div className="flex items-center gap-2 text-sm font-medium">
+                        <Filter size={15} strokeWidth={1.5} className="text-muted-foreground" />
+                        Filters
+                      </div>
+                      <button
+                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        onClick={() => setIsFilterOpen(false)}
+                        aria-label="Hide filters"
+                      >
+                        <X size={15} strokeWidth={1.5} />
+                      </button>
+                    </div>
+
+                    <div className="space-y-5 p-4">
+                      <div className="space-y-1.5">
+                        <label className="text-[13px] font-medium">Search skills</label>
+                        <div className="relative">
+                          <Search
+                            size={15}
+                            strokeWidth={1.5}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                          />
+                          <Input
+                            type="text"
+                            placeholder="Type a skill"
+                            className="pl-9"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                          />
                         </div>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsFilterOpen(false)}>
-                          <X className="w-4 h-4 text-muted-foreground" />
-                        </Button>
                       </div>
 
-                      <div className="p-4 space-y-5">
-                        {/* Search Keywords */}
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-violet-700 dark:text-violet-300">
-                            Search Skills & Keywords
-                          </label>
-                          <div className="relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-violet-400" />
-                            <Input
-                              type="text"
-                              placeholder="Type to search skills..."
-                              className="pl-9 border-violet-200 dark:border-violet-800 focus-visible:ring-violet-500"
-                              value={searchTerm}
-                              onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                          </div>
+                      <div className="divide-y divide-border">
+                        <div className="pb-4">
+                          <FilterSection
+                            title="Skills"
+                            items={filteredKeywords}
+                            selected={selectedKeywords}
+                            onToggle={toggleKeyword}
+                          />
                         </div>
-
-                        {/* Filter Sections with better styling */}
-                        <div className="space-y-5 divide-y divide-violet-100 dark:divide-violet-800/50">
-                          <div className="pt-2">
-                            <FilterSection
-                              title="Skills & Keywords"
-                              items={filteredKeywords}
-                              selected={selectedKeywords}
-                              onToggle={toggleKeyword}
-                              icon={<Sparkles className="w-4 h-4 text-violet-500" />}
-                            />
-                          </div>
-
-                          <div className="pt-5">
-                            <FilterSection
-                              title="Education"
-                              items={Array.from(educationFilters)}
-                              selected={selectedEducation}
-                              onToggle={(edu) =>
-                                setSelectedEducation((prev) =>
-                                  prev.includes(edu) ? prev.filter((e) => e !== edu) : [...prev, edu],
-                                )
-                              }
-                              icon={<GraduationCap className="w-4 h-4 text-blue-500" />}
-                            />
-                          </div>
-
-                          <div className="pt-5">
-                            <FilterSection
-                              title="Location"
-                              items={Array.from(locations)}
-                              selected={selectedLocations}
-                              onToggle={(loc) =>
-                                setSelectedLocations((prev) =>
-                                  prev.includes(loc) ? prev.filter((l) => l !== loc) : [...prev, loc],
-                                )
-                              }
-                              icon={<MapPin className="w-4 h-4 text-emerald-500" />}
-                            />
-                          </div>
-
-                          <div className="pt-5">
-                            <FilterSection
-                              title="Experience"
-                              items={experienceRanges}
-                              selected={selectedExperience}
-                              onToggle={(exp) =>
-                                setSelectedExperience((prev) =>
-                                  prev.includes(exp) ? prev.filter((e) => e !== exp) : [...prev, exp],
-                                )
-                              }
-                              icon={<Briefcase className="w-4 h-4 text-amber-500" />}
-                            />
-                          </div>
+                        <div className="py-4">
+                          <FilterSection
+                            title="Education"
+                            items={Array.from(educationFilters)}
+                            selected={selectedEducation}
+                            onToggle={(edu) =>
+                              setSelectedEducation((prev) =>
+                                prev.includes(edu) ? prev.filter((e) => e !== edu) : [...prev, edu],
+                              )
+                            }
+                          />
+                        </div>
+                        <div className="py-4">
+                          <FilterSection
+                            title="Location"
+                            items={Array.from(locations)}
+                            selected={selectedLocations}
+                            onToggle={(loc) =>
+                              setSelectedLocations((prev) =>
+                                prev.includes(loc) ? prev.filter((l) => l !== loc) : [...prev, loc],
+                              )
+                            }
+                          />
+                        </div>
+                        <div className="pt-4">
+                          <FilterSection
+                            title="Experience"
+                            items={experienceRanges}
+                            selected={selectedExperience}
+                            onToggle={(exp) =>
+                              setSelectedExperience((prev) =>
+                                prev.includes(exp) ? prev.filter((e) => e !== exp) : [...prev, exp],
+                              )
+                            }
+                          />
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* Resumes Grid */}
-            <div className="flex-1">
-              {/* Mobile filter toggle */}
+            {/* Results */}
+            <div className="min-w-0 flex-1">
               {!isFilterOpen && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setIsFilterOpen(true)}
-                  className="mb-4 md:hidden flex items-center gap-2 border-violet-200 dark:border-violet-800"
+                  className="mb-4 flex items-center gap-2 md:hidden"
                 >
-                  <Filter className="w-4 h-4 text-violet-500" />
-                  <span>Show Filters</span>
+                  <Filter size={15} strokeWidth={1.5} />
+                  Show filters
                 </Button>
               )}
 
-              {/* Tabs and Controls */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full sm:w-auto">
-                  <TabsList className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200/50 dark:border-violet-800/50 p-1">
-                    <TabsTrigger
-                      value="all"
-                      className="data-[state=active]:bg-white dark:data-[state=active]:bg-violet-800/50 data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-100"
-                    >
-                      All Resumes
+                  <TabsList className="border border-border bg-muted p-1">
+                    <TabsTrigger value="all" className="text-[13px]">
+                      All
                     </TabsTrigger>
-                    <TabsTrigger
-                      value="technical"
-                      className="data-[state=active]:bg-white dark:data-[state=active]:bg-violet-800/50 data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-100"
-                    >
+                    <TabsTrigger value="technical" className="text-[13px]">
                       Technical
                     </TabsTrigger>
-                    <TabsTrigger
-                      value="management"
-                      className="data-[state=active]:bg-white dark:data-[state=active]:bg-violet-800/50 data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-100"
-                    >
+                    <TabsTrigger value="management" className="text-[13px]">
                       Management
                     </TabsTrigger>
-                    <TabsTrigger
-                      value="design"
-                      className="data-[state=active]:bg-white dark:data-[state=active]:bg-violet-800/50 data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-100"
-                    >
+                    <TabsTrigger value="design" className="text-[13px]">
                       Design
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setIsFilterOpen(!isFilterOpen)}
-                    className="hidden md:flex items-center gap-2 border-violet-200 dark:border-violet-800"
+                    className="hidden items-center gap-2 md:flex"
                   >
-                    <Filter className="w-4 h-4 text-violet-500" />
-                    <span>{isFilterOpen ? "Hide Filters" : "Show Filters"}</span>
+                    <Filter size={15} strokeWidth={1.5} />
+                    {isFilterOpen ? "Hide filters" : "Show filters"}
                   </Button>
 
                   <SortDropdown
@@ -673,40 +605,31 @@ export default function KeywordMatcherPage() {
                 </div>
               </div>
 
-              {/* Loading state */}
               {isLoading ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
-                    <Card key={i} className="p-4 border border-violet-200/50 dark:border-violet-800/50 animate-pulse">
-                      <div className="h-6 w-1/3 bg-violet-100 dark:bg-violet-800/30 rounded mb-4"></div>
-                      <div className="h-4 w-1/2 bg-violet-100 dark:bg-violet-800/30 rounded mb-2"></div>
-                      <div className="h-4 w-3/4 bg-violet-100 dark:bg-violet-800/30 rounded mb-4"></div>
+                    <div key={i} className="rounded-xl border border-border bg-card p-5">
+                      <div className="mb-4 h-5 w-1/3 rounded bg-muted" />
+                      <div className="mb-2 h-4 w-1/2 rounded bg-muted" />
+                      <div className="mb-4 h-4 w-3/4 rounded bg-muted" />
                       <div className="flex gap-2">
-                        <div className="h-6 w-20 bg-violet-100 dark:bg-violet-800/30 rounded"></div>
-                        <div className="h-6 w-20 bg-violet-100 dark:bg-violet-800/30 rounded"></div>
+                        <div className="h-5 w-20 rounded bg-muted" />
+                        <div className="h-5 w-20 rounded bg-muted" />
                       </div>
-                    </Card>
+                    </div>
                   ))}
                 </div>
               ) : (
                 <>
-                  {/* Results count */}
-                  <div className="mb-4">
-                    <h2 className="text-lg font-semibold text-violet-900 dark:text-violet-100">
-                      {sortedResumes.length > 0
-                        ? `Found ${sortedResumes.length} matching ${sortedResumes.length === 1 ? "resume" : "resumes"}`
-                        : "No matching resumes found"}
+                  <div className="mb-4 flex items-baseline justify-between">
+                    <h2 className="text-sm text-muted-foreground">
+                      <span className="figure text-foreground">{sortedResumes.length}</span>{" "}
+                      {sortedResumes.length === 1 ? "resume" : "resumes"}
+                      {selectedKeywords.length > 0 && ` matching ${selectedKeywords.length} keywords`}
                     </h2>
-                    {selectedKeywords.length > 0 && (
-                      <p className="text-sm text-muted-foreground">
-                        Showing resumes matching {selectedKeywords.length} selected{" "}
-                        {selectedKeywords.length === 1 ? "keyword" : "keywords"}
-                      </p>
-                    )}
                   </div>
 
-                  {/* Resume cards */}
-                  <div className="grid grid-cols-1 gap-4">
+                  <div className="grid grid-cols-1 gap-3">
                     {sortedResumes.map((resume, index) => (
                       <ResumeCard
                         key={index}
@@ -720,23 +643,17 @@ export default function KeywordMatcherPage() {
                     ))}
 
                     {sortedResumes.length === 0 && (
-                      <div className="text-center py-16 bg-violet-50/50 dark:bg-violet-900/10 rounded-lg border border-violet-200/50 dark:border-violet-800/50">
-                        <div className="w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center mx-auto mb-4">
-                          <Search className="w-8 h-8 text-violet-500" />
+                      <div className="rounded-xl border border-dashed border-border px-6 py-16 text-center">
+                        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                          <Search size={20} strokeWidth={1.5} />
                         </div>
-                        <h3 className="text-lg font-semibold mb-1 text-violet-900 dark:text-violet-100">
-                          No matching resumes found
-                        </h3>
-                        <p className="text-muted-foreground max-w-md mx-auto">
+                        <h3 className="lp-serif text-xl">No matching resumes</h3>
+                        <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
                           Try adjusting your filters or adding different keywords to find more candidates that match
-                          your requirements.
+                          your requirements
                         </p>
-                        <Button
-                          variant="outline"
-                          className="mt-4 border-violet-200 dark:border-violet-800"
-                          onClick={clearAllFilters}
-                        >
-                          Clear All Filters
+                        <Button variant="outline" className="mt-5" onClick={clearAllFilters}>
+                          Clear all filters
                         </Button>
                       </div>
                     )}
@@ -746,9 +663,8 @@ export default function KeywordMatcherPage() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Resume Details Dialog */}
       <ResumeDetailsDialog
         isOpen={isResumeDialogOpen}
         onOpenChange={setIsResumeDialogOpen}
@@ -759,4 +675,3 @@ export default function KeywordMatcherPage() {
     </div>
   )
 }
-

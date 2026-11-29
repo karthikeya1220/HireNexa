@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { motion } from "framer-motion"
 import { ArrowLeft, Briefcase, MapPin, DollarSign, Clock, Calendar,  } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -233,26 +232,21 @@ export default function CreateJobPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex overflow-hidden">
+    <div className="min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <motion.div
-        className="flex-1 min-h-screen relative"
-        initial={false}
-        animate={{
-          marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem",
-          width: isMobile ? "100%" : isSidebarOpen ? "calc(100% - 16rem)" : "calc(100% - 4.5rem)",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      >
-        <div className="container mx-auto py-8 px-4 md:px-8 max-w-4xl">
-          <Button variant="ghost" className="mb-6 group" onClick={() => router.push("/job")}>
-            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Jobs
+      <div
+        className="min-h-screen"
+        style={{ marginLeft: isMobile ? 0 : isSidebarOpen ? "16rem" : "4.5rem" }}
+        >
+        <div className="mx-auto max-w-[1000px] px-5 py-8 md:px-8">
+          <Button variant="ghost" className="mb-6 -ml-2 text-muted-foreground" onClick={() => router.push("/job")}>
+            <ArrowLeft size={16} strokeWidth={1.5} className="mr-2" />
+            Back to jobs
           </Button>
 
           <div className="mb-8">
-            <h1 className="text-3xl font-bold">Create New Job</h1>
+            <h1 className="lp-serif text-[28px] leading-tight">Create a job</h1>
             <p className="text-muted-foreground">Post a new job opportunity for candidates</p>
           </div>
 
@@ -276,7 +270,7 @@ export default function CreateJobPage() {
                         clipPath: `path('M 50 0 A 50 50 0 ${getCompletionPercentage() >= 50 ? 1 : 0} 1 ${50 + 50 * Math.cos((2 * Math.PI * getCompletionPercentage()) / 100)} ${50 + 50 * Math.sin((2 * Math.PI * getCompletionPercentage()) / 100)} L 50 50 Z')`,
                       }}
                     ></div>
-                    <span className="text-lg font-bold">{getCompletionPercentage()}%</span>
+                    <span className="figure text-base">{getCompletionPercentage()}%</span>
                   </div>
                 </div>
               </div>
@@ -621,7 +615,7 @@ export default function CreateJobPage() {
             </div>
           </form>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

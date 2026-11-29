@@ -18,14 +18,14 @@ import apiClient from "@/lib/api-client"
 import { CandidateDetailsSheet } from "@/components/candidate-details-sheet"
 
 const stages = [
-  { id: 'matched', label: 'Profiles Matched', icon: UserCheck, color: 'bg-blue-500' },
-  { id: 'shortlisted', label: 'Shortlisted', icon: CheckCircle, color: 'bg-green-500' },
-  { id: 'contacted', label: 'Contacted', icon: Mail, color: 'bg-purple-500' },
-  { id: 'interested', label: 'Interested', icon: UserCheck, color: 'bg-indigo-500' },
-  { id: 'rate_confirmed', label: 'Rate Confirmed', icon: DollarSign, color: 'bg-yellow-500' },
-  { id: 'interview_scheduled', label: 'Interview Scheduled', icon: Calendar, color: 'bg-orange-500' },
-  { id: 'approved', label: 'Approved', icon: CheckCircle, color: 'bg-green-600' },
-  { id: 'disapproved', label: 'Disapproved', icon: XCircle, color: 'bg-red-500' }
+  { id: 'matched', label: 'Profiles Matched', icon: UserCheck, color: 'bg-muted-foreground' },
+  { id: 'shortlisted', label: 'Shortlisted', icon: CheckCircle, color: 'bg-muted-foreground' },
+  { id: 'contacted', label: 'Contacted', icon: Mail, color: 'bg-muted-foreground' },
+  { id: 'interested', label: 'Interested', icon: UserCheck, color: 'bg-muted-foreground' },
+  { id: 'rate_confirmed', label: 'Rate Confirmed', icon: DollarSign, color: 'bg-muted-foreground' },
+  { id: 'interview_scheduled', label: 'Interview Scheduled', icon: Calendar, color: 'bg-muted-foreground' },
+  { id: 'approved', label: 'Approved', icon: CheckCircle, color: 'bg-muted-foreground' },
+  { id: 'disapproved', label: 'Disapproved', icon: XCircle, color: 'bg-muted-foreground' }
 ]
 
 interface HiringStagesBoardProps {
@@ -86,7 +86,7 @@ export function HiringStagesBoard({ candidates, jobId, onCandidateUpdate }: Hiri
                 >
                   <div className="flex items-center gap-2 mb-4">
                     <stage.icon className={`w-5 h-5 ${stage.color} text-white rounded p-1`} />
-                    <h3 className="font-semibold">{stage.label}</h3>
+                    <h3 className="font-medium">{stage.label}</h3>
                     <span className="ml-auto text-sm text-muted-foreground">
                       {getCandidatesByStage(stage.id).length}
                     </span>
@@ -107,8 +107,8 @@ export function HiringStagesBoard({ candidates, jobId, onCandidateUpdate }: Hiri
                           >
                             <motion.div
                               onClick={() => setSelectedCandidate(candidate)}
-                              className={`p-3 rounded-lg border bg-card cursor-pointer hover:border-primary transition-all ${
-                                snapshot.isDragging ? 'shadow-lg border-primary' : ''
+                              className={`p-3 rounded-lg border bg-card cursor-pointer hover:border-primary transition-colors ${
+                                snapshot.isDragging ? 'border-primary' : ''
                               }`}
                               initial={false}
                               animate={{
