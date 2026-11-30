@@ -20,6 +20,7 @@ import {
   Layers,
   MapPin,
   Calendar,
+  FileCheck2,
   ChevronRight,
   Filter,
 } from "lucide-react"
@@ -519,6 +520,38 @@ export default function DashboardOverviewPage() {
                   <CardDescription className="text-xs">Direct access to core workflows</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2">
+                  <Link
+                    href="/interviews"
+                    className="flex items-center justify-between rounded-lg border border-border/60 p-3 transition-colors hover:bg-muted/60"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                        <Calendar size={16} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-medium">Interview Hub & Scorecards</div>
+                        <div className="text-[11px] text-muted-foreground">Self-serve booking & evaluations</div>
+                      </div>
+                    </div>
+                    <ChevronRight size={14} className="text-muted-foreground" />
+                  </Link>
+
+                  <Link
+                    href="/offers"
+                    className="flex items-center justify-between rounded-lg border border-border/60 p-3 transition-colors hover:bg-muted/60"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <FileCheck2 size={16} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-medium">Offer Management</div>
+                        <div className="text-[11px] text-muted-foreground">Comp drafting & digital e-signatures</div>
+                      </div>
+                    </div>
+                    <ChevronRight size={14} className="text-muted-foreground" />
+                  </Link>
+
                   <Link
                     href="/upload-resume"
                     className="flex items-center justify-between rounded-lg border border-border/60 p-3 transition-colors hover:bg-muted/60"

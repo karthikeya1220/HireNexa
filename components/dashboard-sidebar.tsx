@@ -20,6 +20,8 @@ import {
   Key,
   Menu,
   LayoutDashboard,
+  Calendar,
+  FileCheck2,
 } from "lucide-react"
 import { useMobile } from "@/hooks/use-mobile"
 
@@ -54,6 +56,10 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
     // Map paths to navigation items
     if (pathname === "/dashboard" || pathname.startsWith("/dashboard")) {
       setActiveItem("dashboard")
+    } else if (pathname.includes("/interviews")) {
+      setActiveItem("interviews")
+    } else if (pathname.includes("/offers")) {
+      setActiveItem("offers")
     } else if (pathname.includes("/upload-resume")) {
       setActiveItem("upload")
     } else if (pathname.includes("/profiles")) {
@@ -74,6 +80,8 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
   const navItems: NavItem[] = [
     { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={18} strokeWidth={1.5} />, href: "/dashboard" },
     { id: "jobs", label: "Jobs & Pipeline", icon: <Briefcase size={18} strokeWidth={1.5} />, href: "/job" },
+    { id: "interviews", label: "Interviews", icon: <Calendar size={18} strokeWidth={1.5} />, href: "/interviews" },
+    { id: "offers", label: "Offers", icon: <FileCheck2 size={18} strokeWidth={1.5} />, href: "/offers" },
     { id: "profiles", label: "Talent pool", icon: <Users size={18} strokeWidth={1.5} />, href: "/profiles" },
     { id: "upload", label: "Parse resumes", icon: <FileText size={18} strokeWidth={1.5} />, href: "/upload-resume" },
     { id: "keywords", label: "Keyword matcher", icon: <Search size={18} strokeWidth={1.5} />, href: "/keyword-matcher" },

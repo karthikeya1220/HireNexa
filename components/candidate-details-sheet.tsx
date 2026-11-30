@@ -23,6 +23,7 @@ import {
   ShieldAlert,
   Flame,
   CheckCircle2,
+  Sparkles,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -36,6 +37,7 @@ import { Badge } from "@/components/ui/badge"
 import apiClient from "@/lib/api-client"
 import { ScorecardView } from "@/components/scorecard/scorecard-view"
 import { CandidateEmailDialog } from "@/components/candidate/candidate-email-dialog"
+import { CandidateEmailSequenceDialog } from "@/components/candidate/candidate-email-sequence-dialog"
 
 const getStatusOrder = (status: CandidateStatus): number => {
   const order: Record<CandidateStatus, number> = {
@@ -98,6 +100,7 @@ export function CandidateDetailsSheet({
   const [candidate, setCandidate] = useState<Candidate | null>(initialCandidate)
   const [activeTab, setActiveTab] = useState("overview")
   const [isEmailOpen, setIsEmailOpen] = useState(false)
+  const [isSequenceOpen, setIsSequenceOpen] = useState(false)
 
   useEffect(() => {
     setCandidate(initialCandidate)
@@ -721,27 +724,41 @@ export function CandidateDetailsSheet({
         </Tabs>
 
         <SheetFooter className="sticky bottom-0 bg-background border-t p-4 flex flex-row gap-2">
-          <Button variant="outline" className="flex-1" onClick={downloadResume}>
-            <Download className="w-4 h-4 mr-2" />
-            Download Resume
+          <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={downloadResume}>
+            <Download className="w-3.5 h-3.5 mr-1.5" />
+            Resume
           </Button>
-          <Button className="flex-1" onClick={() => setIsEmailOpen(true)}>
-            <Mail className="w-4 h-4 mr-2" />
-            Contact Candidate
+          <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => setIsSequenceOpen(true)}>
+            <Sparkles className="w-3.5 h-3.5 mr-1.5 text-primary" />
+            Cadence
+          </Button>
+          <Button size="sm" className="flex-1 text-xs" onClick={() => setIsEmailOpen(true)}>
+            <Mail className="w-3.5 h-3.5 mr-1.5" />
+            Email
           </Button>
         </SheetFooter>
 
         {candidate && (
-          <CandidateEmailDialog
-            isOpen={isEmailOpen}
-            onClose={() => setIsEmailOpen(false)}
-            jobId={jobId}
-            candidateFilename={candidate.filename}
-            candidateName={candidate.name}
-            candidateEmail={candidate.email}
-            jobTitle="Position"
-            companyName="HireNexa"
-          />
+          <>
+            <CandidateEmailDialog
+              isOpen={isEmailOpen}
+              onClose={() => setIsEmailOpen(false)}
+              jobId={jobId}
+              candidateFilename={candidate.filename}
+              candidateName={candidate.name}
+              candidateEmail={candidate.email}
+              jobTitle="Position"
+              companyName="HireNexa"
+            />
+            <CandidateEmailSequenceDialog
+              isOpen={isSequenceOpen}
+              onClose={() => setIsSequenceOpen(false)}
+              candidateName={candidate.name}
+              candidateEmail={candidate.email}
+              jobTitle="Position"
+              companyName="HireNexa"
+            />
+          </>
         )}
       </SheetContent>
     </Sheet>
