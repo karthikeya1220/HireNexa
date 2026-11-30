@@ -29,7 +29,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user) {
-      router.push("/upload-resume")
+      router.push("/dashboard")
     }
   }, [user, router])
 

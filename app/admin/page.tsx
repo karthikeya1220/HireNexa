@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useState, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Loader2, Users, Server, FileText, Building, Briefcase, Shield, RefreshCw } from "lucide-react"
+import { Loader2, Users, Server, FileText, Briefcase, Shield, RefreshCw } from "lucide-react"
 import { useAuth } from "@/context/auth-context"
 import { useToast } from "@/hooks/use-toast"
 import UserManagement from "@/components/admin/user-management"
-import VendorManagement from "@/components/admin/vendor-management"
 import apiClient from "@/lib/api-client"
 import { MakeUserAdmin } from "@/components/admin-make-user-admin"
 import { Button } from "@/components/ui/button"
@@ -68,17 +67,13 @@ export default function AdminPage() {
       }
       
       // Other stats fetching logic...
-      const [resumesData, vendorsData, jobsData] = await Promise.allSettled([
+      const [resumesData, jobsData] = await Promise.allSettled([
         apiClient.resumes.getAllResumes(),
-        apiClient.vendors.getAll(),
         apiClient.jobs.getAll()
       ]);
 
       const resumeCount = resumesData.status === 'fulfilled' ? 
         (Array.isArray(resumesData.value) ? resumesData.value.length : 0) : 0;
-      
-      const vendorCount = vendorsData.status === 'fulfilled' ? 
-        (Array.isArray(vendorsData.value) ? vendorsData.value.length : 0) : 0;
       
       const jobCount = jobsData.status === 'fulfilled' ? 
         (Array.isArray(jobsData.value) ? jobsData.value.length : 0) : 0;
@@ -103,12 +98,6 @@ export default function AdminPage() {
           value: resumeCount,
           description: "Resumes analyzed",
           icon: <FileText size={16} strokeWidth={1.5} className="text-muted-foreground" />,
-        },
-        {
-          title: "Total Vendors",
-          value: vendorCount,
-          description: "Registered vendors",
-          icon: <Building size={16} strokeWidth={1.5} className="text-muted-foreground" />,
         },
         {
           title: "Total Jobs",
@@ -262,10 +251,9 @@ export default function AdminPage() {
       </DashboardHeader>
 
       <Tabs defaultValue={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
           <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="vendors">Vendors</TabsTrigger>
           <TabsTrigger value="tools">Admin Tools</TabsTrigger>
         </TabsList>
         
@@ -372,18 +360,6 @@ export default function AdminPage() {
                 isLoading={isLoadingUsers}
                 onUserUpdated={fetchUsers}
               />
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        <TabsContent value="vendors" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Vendor Management</CardTitle>
-              <CardDescription>Manage vendor information</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <VendorManagement />
             </CardContent>
           </Card>
         </TabsContent>

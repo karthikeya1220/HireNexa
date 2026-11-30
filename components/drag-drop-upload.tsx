@@ -68,43 +68,6 @@ export function DragDropUpload() {
   const [processedCount, setProcessedCount] = useState(0)
   const [totalToProcess, setTotalToProcess] = useState(0)
 
-  // Add these new states
-  const [vendors, setVendors] = useState<Vendor[]>([])
-  const [selectedVendor, setSelectedVendor] = useState<string>("no-vendor")
-  const [isLoadingVendors, setIsLoadingVendors] = useState(true)
-
-  // Function to fetch vendors from the API
-  useEffect(() => {
-    const fetchVendors = async () => {
-      setIsLoadingVendors(true)
-      try {
-        // Use API client to fetch vendors with proper typing
-        const vendorsList = await apiClient.vendors.getAll() as VendorApiResponse[];
-        
-        // Map to the format our component expects
-        const mappedVendors = vendorsList.map((vendor: VendorApiResponse) => ({
-          _id: vendor._id,
-          name: vendor.name,
-          address: vendor.address,
-          contact_person: vendor.contact_person,
-          country: vendor.country,
-          email: vendor.email,
-          phone: vendor.phone,
-          state: vendor.state,
-          status: vendor.status,
-        }));
-        
-        setVendors(mappedVendors);
-      } catch (error) {
-        console.error("Error fetching vendors:", error)
-      } finally {
-        setIsLoadingVendors(false)
-      }
-    }
-
-    fetchVendors()
-  }, [])
-
   // Process the next resume in the queue
   useEffect(() => {
     const processNextResume = async () => {
@@ -137,18 +100,6 @@ export function DragDropUpload() {
           throw new Error("User not authenticated")
         }
 
-        // Get vendor info if selected
-        let vendorId = null
-        let vendorName = null
-        
-        if (selectedVendor && selectedVendor !== "no-vendor") {
-          const vendor = vendors.find((v) => v._id === selectedVendor)
-          if (vendor) {
-            vendorId = vendor._id
-            vendorName = vendor.name
-          }
-        }
-
         // Start analysis
         resumeToProcess.status = "analyzing"
         resumeToProcess.progress = 40
@@ -156,7 +107,7 @@ export function DragDropUpload() {
         setResumeQueue(updatedQueue)
 
         // Call the resume analysis function
-        const results = await analyzeResume(file, user.uid, user.email, vendorId, vendorName)
+        const results = await analyzeResume(file, user.uid, user.email)
 
         // Update with success
         resumeToProcess.status = "success"
@@ -198,7 +149,7 @@ export function DragDropUpload() {
     if (isProcessing) {
       processNextResume()
     }
-  }, [resumeQueue, isProcessing, user, selectedVendor, vendors, toast])
+  }, [resumeQueue, isProcessing, user, toast])
 
   // Function to validate if a file is actually a resume
   // const validateResumeContent = async (file: File): Promise<{ valid: boolean; message?: string }> => {
@@ -328,8 +279,6 @@ export function DragDropUpload() {
       status: "queued",
       progress: 0,
       uploadedAt: new Date(),
-      vendorId: selectedVendor,
-      vendorName: selectedVendor === "no-vendor" ? null : vendors.find((v) => v._id === selectedVendor)?.name || null,
     }))
 
     // Add to queue
@@ -435,30 +384,6 @@ export function DragDropUpload() {
             <p className="mb-6 max-w-md text-center text-sm text-muted-foreground">
               Drag files here or browse. Each one is parsed and scored against the job it was uploaded for.
             </p>
-
-            <div className="mb-6 w-full max-w-sm">
-              <label className="mb-1.5 block text-[13px] font-medium">Vendor</label>
-              <Select value={selectedVendor} onValueChange={setSelectedVendor} disabled={isLoadingVendors}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder={isLoadingVendors ? "Loading vendors" : "No vendor"} />
-                </SelectTrigger>
-                <SelectContent className="max-h-[300px]">
-                  <SelectItem value="no-vendor">No vendor</SelectItem>
-                  {vendors.map((vendor) => (
-                    <SelectItem key={vendor._id} value={vendor._id}>
-                      <div className="flex flex-col">
-                        <span>{vendor.name}</span>
-                        {vendor.state && vendor.country && (
-                          <span className="text-xs text-muted-foreground">
-                            {vendor.state}, {vendor.country}
-                          </span>
-                        )}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
 
             <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
               <div className="relative">

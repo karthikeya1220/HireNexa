@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import {
   FileText,
   User,
+  Users,
   Search,
   Settings,
   LogOut,
@@ -15,10 +16,10 @@ import {
   HelpCircle,
   ChevronLeft,
   ChevronRight,
-  Building,
   Shield,
   Key,
   Menu,
+  LayoutDashboard,
 } from "lucide-react"
 import { useMobile } from "@/hooks/use-mobile"
 
@@ -51,7 +52,9 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
 
   useEffect(() => {
     // Map paths to navigation items
-    if (pathname.includes("/upload-resume")) {
+    if (pathname === "/dashboard" || pathname.startsWith("/dashboard")) {
+      setActiveItem("dashboard")
+    } else if (pathname.includes("/upload-resume")) {
       setActiveItem("upload")
     } else if (pathname.includes("/profiles")) {
       setActiveItem("profiles")
@@ -59,8 +62,6 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
       setActiveItem("keywords")
     } else if (pathname.includes("/job")) {
       setActiveItem("jobs")
-    } else if (pathname.includes("/vendor")) {
-      setActiveItem("vendors")
     } else if (pathname.includes("/admin")) {
       setActiveItem("admin")
     } else if (pathname.includes("/settings")) {
@@ -71,11 +72,11 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
   }, [pathname])
 
   const navItems: NavItem[] = [
-    { id: "upload", label: "Analyze resume", icon: <FileText size={18} strokeWidth={1.5} />, href: "/upload-resume" },
-    { id: "profiles", label: "My profiles", icon: <User size={18} strokeWidth={1.5} />, href: "/profiles" },
+    { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={18} strokeWidth={1.5} />, href: "/dashboard" },
+    { id: "jobs", label: "Jobs & Pipeline", icon: <Briefcase size={18} strokeWidth={1.5} />, href: "/job" },
+    { id: "profiles", label: "Talent pool", icon: <Users size={18} strokeWidth={1.5} />, href: "/profiles" },
+    { id: "upload", label: "Parse resumes", icon: <FileText size={18} strokeWidth={1.5} />, href: "/upload-resume" },
     { id: "keywords", label: "Keyword matcher", icon: <Search size={18} strokeWidth={1.5} />, href: "/keyword-matcher" },
-    { id: "jobs", label: "Job management", icon: <Briefcase size={18} strokeWidth={1.5} />, href: "/job" },
-    { id: "vendors", label: "Vendor management", icon: <Building size={18} strokeWidth={1.5} />, href: "/vendor" },
   ]
 
   const adminNavItems: NavItem[] = [
@@ -156,12 +157,14 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
         {/* Brand */}
         <div className={`flex h-14 flex-shrink-0 items-center border-b border-border ${expanded ? "justify-between px-3" : "justify-center px-2"}`}>
           {expanded ? (
-            <Link href="/" className="flex min-w-0 items-baseline gap-2">
+            <Link href="/dashboard" className="flex min-w-0 items-baseline gap-2">
               <span className="truncate text-[15px] font-medium tracking-[-0.01em]">HireNexa</span>
               <span className="figure text-[10px] text-muted-foreground">ATS</span>
             </Link>
           ) : (
-            <span className="figure text-[11px] text-muted-foreground">HN</span>
+            <Link href="/dashboard" className="figure text-[11px] text-muted-foreground hover:text-foreground">
+              HN
+            </Link>
           )}
 
           {isMobile ? (

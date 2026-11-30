@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { 
   User as UserIcon, 
   Settings, 
-  FileText, 
+  LayoutDashboard,
   LogOut, 
   ChevronDown 
 } from "lucide-react"
@@ -74,10 +74,10 @@ export function UserDropdown({ user }: UserDropdownProps) {
 
             <div className="p-2">
               <Link
-                href="/upload-resume"
+                href="/dashboard"
                 className="flex items-center space-x-2 rounded-md p-2 hover:bg-muted transition-colors"
               >
-                <FileText className="w-4 h-4" />
+                <LayoutDashboard className="w-4 h-4" />
                 <span className="text-sm">Dashboard</span>
               </Link>
 

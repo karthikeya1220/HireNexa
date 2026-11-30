@@ -11,7 +11,7 @@ const navItems = [
   { name: "Scoring", href: "#scoring", id: "scoring" },
   { name: "Pipeline", href: "#pipeline", id: "pipeline" },
   { name: "Insights", href: "#insights", id: "insights" },
-  { name: "Vendors", href: "#workflow", id: "workflow" },
+  { name: "Workflow", href: "#workflow", id: "workflow" },
 ]
 
 function Wordmark() {
