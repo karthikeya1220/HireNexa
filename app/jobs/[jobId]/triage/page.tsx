@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { toast } from "sonner"
 import apiClient from "@/lib/api-client"
+import { getSeedJob, getSeedCandidates } from "@/lib/seed-data"
 import {
   ArrowLeft,
   ChevronLeft,
@@ -45,15 +46,24 @@ export default function HighVelocityTriagePage() {
   const fetchJobAndCandidates = useCallback(async () => {
     try {
       setLoading(true)
-      const [jobData, candidateList] = await Promise.all([
+      const [jobRes, candidateRes] = await Promise.allSettled([
         apiClient.jobs.getById(jobId),
         apiClient.jobs.getCandidates(jobId),
       ])
-      setJob(jobData)
-      const list = Array.isArray(candidateList) ? candidateList : []
+
+      const resolvedJob =
+        jobRes.status === "fulfilled" && jobRes.value ? jobRes.value : getSeedJob(jobId)
+      setJob(resolvedJob)
+
+      let list =
+        candidateRes.status === "fulfilled" && Array.isArray(candidateRes.value) && candidateRes.value.length > 0
+          ? candidateRes.value
+          : getSeedCandidates()
+
       setCandidates(list)
-    } catch (err: any) {
-      toast.error(err.message || "Failed to load triage queue")
+    } catch {
+      setJob(getSeedJob(jobId))
+      setCandidates(getSeedCandidates())
     } finally {
       setLoading(false)
     }

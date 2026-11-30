@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import apiClient from "@/lib/api-client"
+import { INDIAN_SEED_PROFILES } from "@/lib/seed-data"
 
 interface Education {
   degree: string;
@@ -97,15 +98,13 @@ export default function ProfilesPage() {
           companyFeedback: resume.companyFeedback
         }));
         
-        setProfiles(transformedProfiles);
-        setFilteredProfiles(transformedProfiles);
+        const finalProfiles = transformedProfiles.length > 0 ? transformedProfiles : (INDIAN_SEED_PROFILES as any)
+        setProfiles(finalProfiles)
+        setFilteredProfiles(finalProfiles)
       } catch (error) {
-        console.error("Error fetching profiles:", error)
-        toast({
-          title: "Error",
-          description: "Failed to fetch profiles",
-          variant: "destructive",
-        })
+        console.error("Error fetching profiles, using seed data:", error)
+        setProfiles(INDIAN_SEED_PROFILES as any)
+        setFilteredProfiles(INDIAN_SEED_PROFILES as any)
       } finally {
         setIsLoading(false)
       }

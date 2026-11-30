@@ -44,6 +44,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
+import { INDIAN_SEED_INTERVIEWS } from "@/lib/seed-data"
 
 interface InterviewSession {
   id: string
@@ -64,80 +65,7 @@ interface InterviewSession {
   recruiterNotes?: string
 }
 
-const INITIAL_INTERVIEWS: InterviewSession[] = [
-  {
-    id: "int-1",
-    candidateName: "Sarah Chen",
-    candidateEmail: "sarah.chen@example.com",
-    jobTitle: "Senior Full Stack Engineer",
-    jobId: "job-101",
-    candidateFilename: "sarah_chen_resume.pdf",
-    stage: "Technical Deep-Dive",
-    scheduledFor: "Today, 2:30 PM",
-    durationMinutes: 45,
-    interviewerName: "Alex Rivera",
-    interviewerRole: "Lead Architect",
-    meetingUrl: "https://meet.google.com/abc-hire-xyz",
-    status: "scheduled",
-    scorecardSubmitted: false,
-    candidateSalary: "$160,000 - $175,000",
-    recruiterNotes: "Strong candidate with 6 yrs React/Node experience. Moving fast with other offers.",
-  },
-  {
-    id: "int-2",
-    candidateName: "Marcus Vance",
-    candidateEmail: "marcus.v@example.com",
-    jobTitle: "Staff Backend Engineer",
-    jobId: "job-102",
-    candidateFilename: "marcus_vance_cv.pdf",
-    stage: "System Architecture",
-    scheduledFor: "Today, 4:00 PM",
-    durationMinutes: 60,
-    interviewerName: "Alex Rivera",
-    interviewerRole: "Lead Architect",
-    meetingUrl: "https://meet.google.com/def-hire-uvw",
-    status: "needs_scorecard",
-    scorecardSubmitted: false,
-    candidateSalary: "$190,000",
-    recruiterNotes: "Excellent Postgres scaling knowledge. Panelist please evaluate concurrency chops.",
-  },
-  {
-    id: "int-3",
-    candidateName: "Elena Rostova",
-    candidateEmail: "elena.r@example.com",
-    jobTitle: "Lead Product Designer",
-    jobId: "job-103",
-    candidateFilename: "elena_portfolio.pdf",
-    stage: "Behavioral & Culture",
-    scheduledFor: "Tomorrow, 11:00 AM",
-    durationMinutes: 45,
-    interviewerName: "Dana Sterling",
-    interviewerRole: "Head of Talent",
-    meetingUrl: "https://meet.google.com/ghi-hire-rst",
-    status: "scheduled",
-    scorecardSubmitted: false,
-    candidateSalary: "$150,000",
-    recruiterNotes: "Portfolio scored 92% on rubric. Focus on cross-functional engineering collaboration.",
-  },
-  {
-    id: "int-4",
-    candidateName: "Devon Miller",
-    candidateEmail: "devon.m@example.com",
-    jobTitle: "Senior Full Stack Engineer",
-    jobId: "job-101",
-    candidateFilename: "devon_miller_resume.pdf",
-    stage: "Screening Call",
-    scheduledFor: "Yesterday",
-    durationMinutes: 30,
-    interviewerName: "Dana Sterling",
-    interviewerRole: "Head of Talent",
-    meetingUrl: "https://meet.google.com/jkl-hire-opq",
-    status: "completed",
-    scorecardSubmitted: true,
-    candidateSalary: "$165,000",
-    recruiterNotes: "Clear communicator, answered system design trade-offs well.",
-  },
-]
+const INITIAL_INTERVIEWS: InterviewSession[] = INDIAN_SEED_INTERVIEWS as any
 
 export default function InterviewsPage() {
   const { userProfile } = useAuth()

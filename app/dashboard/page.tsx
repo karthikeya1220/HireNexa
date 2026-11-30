@@ -23,6 +23,8 @@ import {
   FileCheck2,
   ChevronRight,
   Filter,
+  RefreshCw,
+  AlertTriangle,
 } from "lucide-react"
 
 import { useAuth } from "@/context/auth-context"
@@ -37,6 +39,7 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import apiClient from "@/lib/api-client"
 import type { Job } from "@/types/jobs"
+import { INDIAN_SEED_JOBS, INDIAN_SEED_PROFILES } from "@/lib/seed-data"
 
 interface ResumeItem {
   _id: string
@@ -64,73 +67,77 @@ export default function DashboardOverviewPage() {
   const [jobs, setJobs] = useState<Job[]>([])
   const [resumes, setResumes] = useState<ResumeItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadDashboardData = async (isManual = false) => {
+    if (!user) {
+      setIsLoading(false)
+      return
+    }
+
+    if (isManual) {
+      setIsRefreshing(true)
+    } else {
+      setIsLoading(true)
+    }
+    setError(null)
+
+    try {
+      const [jobsResponse, resumesResponse] = await Promise.allSettled([
+        apiClient.jobs.getAll(),
+        apiClient.resumes.getUserResumes(user.uid),
+      ])
+
+      if (jobsResponse.status === "fulfilled" && Array.isArray(jobsResponse.value)) {
+        const transformedJobs: Job[] = jobsResponse.value.map((job: any) => ({
+          job_id: job._id,
+          title: job.title || "Untitled Job",
+          company: job.company || "",
+          location: job.location || "",
+          employment_type: job.employment_type || "Full-time",
+          experience_required: job.experience_required || "",
+          salary_range: job.salary_range || "",
+          created_at: new Date(job.created_at || Date.now()),
+          description: job.description || "",
+          status: job.status || "active",
+          total_applications: job.total_applications || 0,
+          shortlisted: job.shortlisted || 0,
+          rejected: job.rejected || 0,
+          in_progress: job.in_progress || 0,
+          benefits: job.benefits || [],
+          requirements: job.requirements || [],
+          skills_required: job.skills_required || [],
+          working_hours: job.working_hours || "",
+          mode_of_work: job.mode_of_work || "On-site",
+          key_responsibilities: job.key_responsibilities || [],
+          nice_to_have_skills: job.nice_to_have_skills || [],
+          about_company: job.about_company || "",
+          deadline: job.deadline || "",
+          metadata: job.metadata || {},
+          assigned_recruiters: job.assigned_recruiters || [],
+        }))
+        setJobs(transformedJobs.length > 0 ? transformedJobs : INDIAN_SEED_JOBS)
+      } else {
+        setJobs(INDIAN_SEED_JOBS)
+      }
+
+      if (resumesResponse.status === "fulfilled" && Array.isArray(resumesResponse.value) && resumesResponse.value.length > 0) {
+        setResumes(resumesResponse.value)
+      } else {
+        setResumes(INDIAN_SEED_PROFILES as any)
+      }
+    } catch (err: any) {
+      console.error("Failed to load dashboard data:", err)
+      setError("Unable to sync latest recruiting data. Please check your connection and retry.")
+    } finally {
+      setIsLoading(false)
+      setIsRefreshing(false)
+    }
+  }
 
   useEffect(() => {
-    let isMounted = true
-
-    const loadDashboardData = async () => {
-      if (!user) {
-        setIsLoading(false)
-        return
-      }
-
-      try {
-        setIsLoading(true)
-        const [jobsResponse, resumesResponse] = await Promise.allSettled([
-          apiClient.jobs.getAll(),
-          apiClient.resumes.getUserResumes(user.uid),
-        ])
-
-        if (!isMounted) return
-
-        if (jobsResponse.status === "fulfilled" && Array.isArray(jobsResponse.value)) {
-          const transformedJobs: Job[] = jobsResponse.value.map((job: any) => ({
-            job_id: job._id,
-            title: job.title || "Untitled Job",
-            company: job.company || "",
-            location: job.location || "",
-            employment_type: job.employment_type || "Full-time",
-            experience_required: job.experience_required || "",
-            salary_range: job.salary_range || "",
-            created_at: new Date(job.created_at || Date.now()),
-            description: job.description || "",
-            status: job.status || "active",
-            total_applications: job.total_applications || 0,
-            shortlisted: job.shortlisted || 0,
-            rejected: job.rejected || 0,
-            in_progress: job.in_progress || 0,
-            benefits: job.benefits || [],
-            requirements: job.requirements || [],
-            skills_required: job.skills_required || [],
-            working_hours: job.working_hours || "",
-            mode_of_work: job.mode_of_work || "On-site",
-            key_responsibilities: job.key_responsibilities || [],
-            nice_to_have_skills: job.nice_to_have_skills || [],
-            about_company: job.about_company || "",
-            deadline: job.deadline || "",
-            metadata: job.metadata || {},
-            assigned_recruiters: job.assigned_recruiters || [],
-          }))
-          setJobs(transformedJobs)
-        }
-
-        if (resumesResponse.status === "fulfilled" && Array.isArray(resumesResponse.value)) {
-          setResumes(resumesResponse.value)
-        }
-      } catch (err) {
-        console.error("Failed to load dashboard data:", err)
-      } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      }
-    }
-
     loadDashboardData()
-
-    return () => {
-      isMounted = false
-    }
   }, [user])
 
   // Computed metrics
@@ -175,24 +182,54 @@ export default function DashboardOverviewPage() {
             heading={`Welcome back${userProfile?.name ? `, ${userProfile.name}` : ""}`}
             text="Real-time recruiting pipeline, candidate screening velocity, and active requisitions."
           >
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => loadDashboardData(true)}
+                disabled={isRefreshing || isLoading}
+                title="Refresh metrics"
+              >
+                <RefreshCw size={14} className={isRefreshing ? "animate-spin" : ""} />
+              </Button>
               <Button
                 variant="outline"
-                className="gap-2"
+                size="sm"
+                className="gap-1.5 text-xs h-9"
                 onClick={() => router.push("/upload-resume")}
               >
-                <FileText size={16} strokeWidth={1.5} />
+                <FileText size={15} strokeWidth={1.5} />
                 Parse Resumes
               </Button>
               <Button
-                className="gap-2"
+                size="sm"
+                className="gap-1.5 text-xs h-9"
                 onClick={() => router.push("/create-job")}
               >
-                <Plus size={16} strokeWidth={1.5} />
+                <Plus size={15} strokeWidth={1.5} />
                 Create Job
               </Button>
             </div>
           </DashboardHeader>
+
+          {/* Error Banner */}
+          {error && (
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={15} />
+                <span>{error}</span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs border-destructive/40 hover:bg-destructive/20"
+                onClick={() => loadDashboardData(true)}
+              >
+                Retry
+              </Button>
+            </div>
+          )}
 
           {/* Quick Metrics Grid */}
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -500,7 +537,7 @@ export default function DashboardOverviewPage() {
                             variant="ghost"
                             size="sm"
                             className="h-8 text-xs text-muted-foreground hover:text-foreground"
-                            onClick={() => router.push(`/profiles/${profile.filename}`)}
+                            onClick={() => router.push(`/profiles/${encodeURIComponent(profile.filename)}`)}
                           >
                             View Profile
                           </Button>

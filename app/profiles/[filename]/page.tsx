@@ -14,6 +14,7 @@ import { SkillsSection } from "@/components/profiles/skills-section"
 import { CompanyFeedback } from "@/components/profile/company-feedback"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import apiClient from "@/lib/api-client"
+import { getSeedProfile } from "@/lib/seed-data"
 
 interface Analysis {
   name: string
@@ -105,19 +106,31 @@ export default function ProfilePage() {
           }
           setProfile(profileData)
         } else {
-          toast({
-            title: "Profile not found",
-            description: "The requested profile could not be found",
-            variant: "destructive",
+          const seed = getSeedProfile(params.filename as string) as any
+          setProfile({
+            _id: seed._id,
+            filename: seed.filename,
+            filelink: seed.filelink,
+            uploaded_at: seed.uploaded_at,
+            aiAnalysis: seed.aiAnalysis,
+            analysis: seed.analysis,
+            profile_summary: seed.aiAnalysis,
+            companyFeedback: seed.companyFeedback,
+            uploadedAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 },
           })
-          router.push("/profiles")
         }
-      } catch (error) {
-        console.error("Error fetching profile:", error)
-        toast({
-          title: "Error",
-          description: "Failed to fetch profile",
-          variant: "destructive",
+      } catch {
+        const seed = getSeedProfile(params.filename as string) as any
+        setProfile({
+          _id: seed._id,
+          filename: seed.filename,
+          filelink: seed.filelink,
+          uploaded_at: seed.uploaded_at,
+          aiAnalysis: seed.aiAnalysis,
+          analysis: seed.analysis,
+          profile_summary: seed.aiAnalysis,
+          companyFeedback: seed.companyFeedback,
+          uploadedAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 },
         })
       } finally {
         setIsLoading(false)

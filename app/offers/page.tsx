@@ -44,6 +44,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
+import { INDIAN_SEED_OFFERS } from "@/lib/seed-data"
 
 interface JobOffer {
   id: string
@@ -63,71 +64,7 @@ interface JobOffer {
   signedAt?: string
 }
 
-const INITIAL_OFFERS: JobOffer[] = [
-  {
-    id: "off-1",
-    candidateName: "Sarah Chen",
-    candidateEmail: "sarah.chen@example.com",
-    jobTitle: "Senior Full Stack Engineer",
-    department: "Engineering",
-    baseSalary: 165000,
-    equityShares: "18,000 ISOs (4-yr vest)",
-    signingBonus: 10000,
-    targetStartDate: "April 14, 2026",
-    reportingManager: "Alex Rivera (VP Eng)",
-    status: "approved",
-    approvedByHiringManager: true,
-    approvedByFinance: true,
-  },
-  {
-    id: "off-2",
-    candidateName: "Devon Miller",
-    candidateEmail: "devon.m@example.com",
-    jobTitle: "Staff Systems Engineer",
-    department: "Infrastructure",
-    baseSalary: 185000,
-    equityShares: "25,000 ISOs (4-yr vest)",
-    signingBonus: 15000,
-    targetStartDate: "May 1, 2026",
-    reportingManager: "Alex Rivera (VP Eng)",
-    status: "sent",
-    approvedByHiringManager: true,
-    approvedByFinance: true,
-    sentAt: "Yesterday, 3:45 PM",
-  },
-  {
-    id: "off-3",
-    candidateName: "Elena Rostova",
-    candidateEmail: "elena.r@example.com",
-    jobTitle: "Lead Product Designer",
-    department: "Design",
-    baseSalary: 155000,
-    equityShares: "15,000 ISOs",
-    signingBonus: 5000,
-    targetStartDate: "April 21, 2026",
-    reportingManager: "Dana Sterling",
-    status: "pending_approval",
-    approvedByHiringManager: true,
-    approvedByFinance: false,
-  },
-  {
-    id: "off-4",
-    candidateName: "Tariq Mansour",
-    candidateEmail: "tariq.m@example.com",
-    jobTitle: "Senior DevOps Engineer",
-    department: "Infrastructure",
-    baseSalary: 160000,
-    equityShares: "16,000 ISOs",
-    signingBonus: 8000,
-    targetStartDate: "March 15, 2026",
-    reportingManager: "Alex Rivera (VP Eng)",
-    status: "signed",
-    approvedByHiringManager: true,
-    approvedByFinance: true,
-    sentAt: "March 1, 2026",
-    signedAt: "March 4, 2026",
-  },
-]
+const INITIAL_OFFERS: JobOffer[] = INDIAN_SEED_OFFERS as any
 
 export default function OffersPage() {
   const { userProfile } = useAuth()
@@ -383,11 +320,11 @@ export default function OffersPage() {
                         {/* Financial Summary */}
                         <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
                           <span>
-                            Base: <strong className="text-foreground">${offer.baseSalary.toLocaleString()}/yr</strong>
+                            Base: <strong className="text-foreground">₹{offer.baseSalary.toLocaleString("en-IN")}/yr</strong>
                           </span>
                           {offer.signingBonus > 0 && (
                             <span>
-                              Bonus: <strong className="text-foreground">${offer.signingBonus.toLocaleString()}</strong>
+                              Bonus: <strong className="text-foreground">₹{offer.signingBonus.toLocaleString("en-IN")}</strong>
                             </span>
                           )}
                           <span>
@@ -628,13 +565,13 @@ export default function OffersPage() {
                       <div>
                         <span className="text-muted-foreground">Annual Base Salary:</span>{" "}
                         <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                          ${selectedOfferForPreview.baseSalary.toLocaleString()} USD
+                          ₹{selectedOfferForPreview.baseSalary.toLocaleString("en-IN")} INR
                         </span>
                       </div>
                       <div>
                         <span className="text-muted-foreground">Sign-on Bonus:</span>{" "}
                         <span className="font-medium">
-                          ${selectedOfferForPreview.signingBonus.toLocaleString()} USD
+                          ₹{selectedOfferForPreview.signingBonus.toLocaleString("en-IN")} INR
                         </span>
                       </div>
                       <div>

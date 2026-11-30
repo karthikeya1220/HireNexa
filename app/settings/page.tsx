@@ -53,35 +53,35 @@ interface TeamMember {
 const INITIAL_TEAM: TeamMember[] = [
   {
     id: "tm-1",
-    name: "Alex Rivera",
-    email: "alex.rivera@hirenexa.internal",
+    name: "Karthik Subramanian",
+    email: "karthik.s@kalyantech.in",
     role: "admin",
-    department: "Talent Acquisition",
-    addedAt: "Sep 2025",
+    department: "Engineering Leadership",
+    addedAt: "Aug 2025",
   },
   {
     id: "tm-2",
-    name: "Dana Sterling",
-    email: "dana.s@hirenexa.internal",
+    name: "Aditi Sen",
+    email: "aditi.sen@kalyantech.in",
     role: "recruiter",
-    department: "Engineering Recruitment",
-    addedAt: "Nov 2025",
+    department: "Talent Acquisition (HSR Layout)",
+    addedAt: "Oct 2025",
   },
   {
     id: "tm-3",
-    name: "Marcus Brody",
-    email: "marcus.b@hirenexa.internal",
+    name: "Deepak Choudhary",
+    email: "deepak.c@kalyantech.in",
     role: "hiring_manager",
-    department: "Product & Design",
-    addedAt: "Jan 2026",
+    department: "Payments & Core Platform",
+    addedAt: "Dec 2025",
   },
   {
     id: "tm-4",
     name: "Priya Patel",
-    email: "priya.p@hirenexa.internal",
+    email: "priya.p@kalyantech.in",
     role: "interviewer",
-    department: "Software Engineering",
-    addedAt: "Feb 2026",
+    department: "Distributed Systems Pod",
+    addedAt: "Jan 2026",
   },
 ]
 
@@ -93,9 +93,9 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("workspace")
 
   // Workspace Profile State
-  const [companyName, setCompanyName] = useState("Acme Technologies")
-  const [workspaceSlug, setWorkspaceSlug] = useState("acme-tech")
-  const [companyDomain, setCompanyDomain] = useState("acme.com")
+  const [companyName, setCompanyName] = useState("Kalyan Tech Labs (Bengaluru)")
+  const [workspaceSlug, setWorkspaceSlug] = useState("kalyan-labs")
+  const [companyDomain, setCompanyDomain] = useState("kalyantech.in")
   const [companySize, setCompanySize] = useState("50-250")
 
   // Team & RBAC State

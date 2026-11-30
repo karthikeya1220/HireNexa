@@ -14,6 +14,7 @@ import { ResumeCard } from "@/components/keyword-matcher/resume-card"
 import { ResumeDetailsDialog } from "@/components/keyword-matcher/resume-details-dialog"
 import { SortDropdown } from "@/components/keyword-matcher/sort-dropdown"
 import apiClient from "@/lib/api-client"
+import { INDIAN_SEED_PROFILES } from "@/lib/seed-data"
 
 // Resume interface
 interface Resume {
@@ -191,6 +192,41 @@ export default function KeywordMatcherPage() {
           });
         }
 
+        if (fetchedResumes.length === 0) {
+          INDIAN_SEED_PROFILES.forEach((p) => {
+            p.analysis.key_skills.forEach((s) => allKeywords.add(s.toLowerCase().trim()))
+            p.analysis.education_details.forEach((e) => {
+              if (e.degree) newEducationFilters.add(e.degree.toLowerCase().trim())
+              if (e.location) newLocations.add(e.location.toLowerCase().trim())
+            })
+            fetchedResumes.push({
+              filename: p.filename,
+              filelink: p.filelink,
+              uploadedAt: new Date(p.uploaded_at),
+              analysis: {
+                name: p.analysis.name,
+                education_details: p.analysis.education_details.map((e) => ({
+                  institute: e.institute,
+                  degree: e.degree,
+                  major: e.major,
+                  location: e.location,
+                  dates: e.graduation_year || "2020",
+                })),
+                work_experience_details: p.analysis.work_experience_details.map((w) => ({
+                  company: w.company,
+                  title: w.position,
+                  location: w.location,
+                  dates: w.dates,
+                  responsibilities: w.responsibilities,
+                })),
+                key_skills: p.analysis.key_skills,
+                profile_summary: p.aiAnalysis,
+                experience_years: p.analysis.experience_years,
+              },
+            })
+          })
+        }
+
         // Update state with found data
         setKeywords(allKeywords)
         setResumes(fetchedResumes)
@@ -198,7 +234,7 @@ export default function KeywordMatcherPage() {
         setLocations(newLocations)
         setIsLoading(false)
       } catch (error) {
-        console.error("Error fetching resumes:", error)
+        console.error("Error fetching resumes, using seed data:", error)
         setIsLoading(false)
       }
     }

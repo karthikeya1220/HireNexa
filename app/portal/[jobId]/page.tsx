@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { toast } from "sonner"
+import { getSeedJob } from "@/lib/seed-data"
 import {
   Briefcase,
   MapPin,
@@ -49,8 +50,9 @@ export default function PublicJobPortalPage() {
         if (!res.ok) throw new Error("Job not found or inactive")
         const data = await res.json()
         setJob(data)
-      } catch (err: any) {
-        toast.error(err.message || "Failed to load job details")
+      } catch {
+        const seed = getSeedJob(jobId)
+        if (seed) setJob(seed as any)
       } finally {
         setLoading(false)
       }
