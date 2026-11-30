@@ -55,7 +55,7 @@ export default function HighVelocityTriagePage() {
         jobRes.status === "fulfilled" && jobRes.value ? jobRes.value : getSeedJob(jobId)
       setJob(resolvedJob)
 
-      let list =
+      const list =
         candidateRes.status === "fulfilled" && Array.isArray(candidateRes.value) && candidateRes.value.length > 0
           ? candidateRes.value
           : getSeedCandidates()
