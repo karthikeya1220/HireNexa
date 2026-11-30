@@ -1,16 +1,18 @@
-# HireNexa - Intelligent Application Tracking System
+# HireNexa - Intelligent Application Tracking System (ATS)
 
 <div align="center">
 
 ![HireNexa Logo](https://img.shields.io/badge/HireNexa-ATS-6366f1?style=for-the-badge)
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.3-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres-3fcf8e?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Gemini AI](https://img.shields.io/badge/Google-Gemini_AI-orange?style=for-the-badge&logo=google)](https://deepmind.google/technologies/gemini/)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-**A modern, AI-powered Application Tracking System for streamlined recruitment**
+**An AI-native, high-velocity Applicant Tracking System designed for modern hiring teams, fast-growing scaleups, and recruiters.**
 
-[Live Demo](#) • [Documentation](#) • [Report Bug](https://github.com/yourusername/HireNexa/issues) • [Request Feature](https://github.com/yourusername/HireNexa/issues)
+[Live Demo](#) • [Documentation](#) • [Report Bug](https://github.com/karthikeya1220/HireNexa/issues) • [Request Feature](https://github.com/karthikeya1220/HireNexa/issues)
 
 </div>
 
@@ -19,10 +21,11 @@
 ## 📋 Table of Contents
 
 - [Problem Statement](#-problem-statement)
-- [Features](#-features)
+- [Key Features](#-key-features)
+- [Screenshots Showcase](#-screenshots-showcase)
 - [Tech Stack](#-tech-stack)
-- [Architecture](#-architecture)
-- [Screenshots](#-screenshots)
+- [Architecture & Data Flow](#-architecture--data-flow)
+- [Indian Hiring Ecosystem Pre-Configuration](#-indian-hiring-ecosystem-pre-configuration)
 - [Getting Started](#-getting-started)
 - [Deployment](#-deployment)
 - [Contributing](#-contributing)
@@ -32,478 +35,281 @@
 
 ## 🎯 Problem Statement
 
-Recruitment processes in modern organizations face several critical challenges:
+Recruitment in fast-scaling tech companies faces critical velocity and quality bottlenecks:
 
 ### The Challenge
-- **Manual Resume Screening**: HR teams spend countless hours manually reviewing resumes, leading to inefficiency and potential oversight of qualified candidates
-- **Inconsistent Evaluation**: Different recruiters may evaluate candidates differently, leading to bias and inconsistent hiring decisions
-- **Poor Candidate Tracking**: Spreadsheets and email chains make it difficult to track candidate progress through the hiring pipeline
-- **Limited Collaboration**: Recruitment teams struggle to collaborate effectively, leading to duplicated efforts and communication gaps
-- **Data Silos**: Candidate information scattered across multiple platforms makes it hard to get insights and make data-driven decisions
+- **Manual Resume Screening**: Recruiters spend hours scanning PDFs, creating hiring lag and losing top candidates to competing offers.
+- **Scattered Evaluation & Unconscious Bias**: Inconsistent interviews and fragmented feedback lead to misaligned hires and slow consensus.
+- **Scheduling Backlog**: Manual back-and-forth emails for interview booking consume up to 40% of recruiting bandwidth.
+- **Offer Bottlenecks**: Informal approval emails and slow document drafting result in candidate drop-off before signature.
+- **Disconnected Talent History**: Silver medalists (strong runners-up) are lost in static databases instead of being re-engaged for future roles.
 
-### The Solution
-HireNexa addresses these challenges by providing:
-- **AI-Powered Resume Analysis**: Automatically extract skills, experience, and qualifications from resumes using Google Gemini AI
-- **Intelligent Matching**: Match candidates to job requirements with AI-driven scoring and recommendations
-- **Centralized Platform**: Single source of truth for all recruitment activities, from job posting to candidate onboarding
-- **Collaborative Workflows**: Enable seamless collaboration between recruiters, hiring managers, and team members
-- **Data-Driven Insights**: Analytics and reporting to optimize recruitment strategies and improve hiring outcomes
+### The HireNexa Solution
+HireNexa reimagines recruitment as an integrated, AI-accelerated operating system:
+- **Sub-Second Triage**: Review 100+ candidates in minutes using full-screen split previews and keyboard shortcuts (`1` Accept, `2` Reject, `3` Star).
+- **AI Skill & Rubric Extraction**: Powered by Google Gemini to parse work history, tech stacks, and match scorecards automatically.
+- **Panel Scorecards & Debrief Synthesis**: Structured 1–5 rubric scoring with automatic consensus generation across interviewers.
+- **Integrated Scheduling**: Self-serve calendar booking links (Cal.com, Calendly, Google Meet) embedded directly into candidate emails.
+- **Closing & Offer Hub**: Multi-tier approvals (Hiring Manager + Finance) with formatted legal letters and digital e-signatures.
+- **Multi-Tenant SaaS Foundation**: Granular RBAC (Admin, Recruiter, Hiring Manager, Interviewer) and real-time subscription quota tracking.
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
-### 🤖 AI-Powered Resume Analysis
-- **Automatic Information Extraction**: Extract candidate details, skills, experience, and education from resumes
-- **Intelligent Skill Matching**: Match candidate skills with job requirements using AI algorithms
-- **Resume Scoring**: Automatically score resumes based on job fit and qualifications
-- **Duplicate Detection**: Identify duplicate resume submissions using file hash comparison
+### 📊 Recruiter Command Center (`/dashboard`)
+- **Live Recruitment KPIs**: Track active job requisitions, total candidate volume across stages, and talent CRM growth.
+- **Screening Velocity Meter**: Instant notification of positions with unreviewed applicants ready for high-velocity screening.
+- **Quick Actions**: One-click jump to resume parsing, job creation, and candidate rediscovery.
+- **Recent Ingestion Stream**: Real-time view of recently parsed resumes with skill tags, experience badges, and profile links.
 
-### 👥 Comprehensive Candidate Management
-- **Candidate Profiles**: Detailed candidate profiles with resume, contact info, and application history
-- **Custom Pipeline Stages**: Define custom recruitment stages (Applied, Screening, Interview, Offer, etc.)
-- **Drag-and-Drop Kanban Board**: Visual pipeline management with drag-and-drop functionality
-- **Activity Tracking**: Complete audit trail of all candidate interactions and status changes
-- **Bulk Actions**: Perform actions on multiple candidates simultaneously
+### ⚡ High-Velocity Triage Mode (`/jobs/[jobId]/triage`)
+- **Keyboard-Driven Screening**: Rapid screening deck using hotkeys:
+  - <kbd>1</kbd> — Accept / Move to Next Stage
+  - <kbd>2</kbd> — Reject candidate
+  - <kbd>3</kbd> — Star / Shortlist candidate
+- **Split-Screen PDF Preview**: Review the extracted AI analysis alongside the raw resume document without context switching.
 
-### 💼 Job Posting & Management
-- **Job Creation Wizard**: Easy-to-use interface for creating detailed job postings
-- **Custom Fields**: Add custom fields to capture specific job requirements
-- **Job Templates**: Save and reuse job posting templates
-- **Multi-Channel Publishing**: (Planned) Publish jobs to multiple job boards simultaneously
-- **Application Forms**: Customizable application forms for each job posting
+### 💼 Jobs & Kanban Pipeline (`/job` & `/jobs/[jobId]/candidates`)
+- **Interactive Multi-Stage Kanban Board**: Drag-and-drop candidates across custom stages (`Applied` → `Screening` → `Interview` → `Offer` → `Hired`).
+- **AI Match Analysis**: Match percentages calculated against required technical skills, experience levels, and role rubrics.
+- **Silver Medalist Banner**: Surfaces top-tier runners-up from past requisitions who are great matches for newly opened roles.
 
-### 🏢 Vendor Management
-- **Vendor Profiles**: Manage recruitment agencies and staffing vendors
-- **Vendor Performance Tracking**: Track candidate submissions and placements by vendor
-- **Vendor Portal**: (Planned) Dedicated portal for vendors to submit candidates
-- **Commission Management**: (Planned) Track vendor commissions and payments
+### 📅 Interview Hub & Self-Serve Scheduling (`/interviews`)
+- **Scheduled Panel Sessions**: Unified view of upcoming and completed technical, behavioral, and system architecture rounds.
+- **Interviewer Mode (Blind Screening)**: 1-click toggle that masks candidate compensation and internal recruiter notes, allowing panelists to evaluate technical competency without bias.
+- **Self-Serve Booking Link Manager**: Team members set their Cal.com or Google Calendar link to auto-embed into invitation templates.
+- **In-App Scorecard Evaluation**: Instant panelist rubric submission with criterion ratings (1–5) and qualitative notes.
 
-### 🔐 Role-Based Access Control
-- **Admin Dashboard**: Full system access for administrators
-- **User Roles**: Separate permissions for recruiters, hiring managers, and viewers
-- **Secure Authentication**: Passwordless email magic-link sign-in (Supabase Auth)
-- **User Management**: Admin interface for managing user accounts and permissions
+### 📜 Offer Management & Digital Signatures (`/offers`)
+- **End-to-End Approval Workflow**: `Draft` → `Hiring Manager Review` → `Finance / CFO Approved` → `Sent` → `Signed & Hired`.
+- **Compensation Breakdown**: Track Base Salary, Signing Bonus, Equity grants (ISOs/RSUs), and Target Start Dates.
+- **Official Letterhead Preview**: Formatted legal employment offer document with digital acceptance simulation and PDF export.
 
-### 📊 Analytics & Reporting
-- **Pipeline Analytics**: Visualize candidate flow through recruitment stages
-- **Time-to-Hire Metrics**: Track average time to fill positions
-- **Source Tracking**: Identify most effective candidate sources
-- **Custom Reports**: (Planned) Generate custom reports based on various metrics
+### 👥 Talent Pool & Semantic Matcher (`/profiles` & `/keyword-matcher`)
+- **Centralized Talent Database**: Searchable applicant repository across past and present requisitions.
+- **Criterion-Based Filtering**: Filter candidates by exact skills, years of experience, education degrees, and locations.
+- **Automated Outreach Cadences**: Trigger 3-step recruiter drip email sequences (Day 1 Pitch, Day 4 Value Prop, Day 8 Re-engagement).
 
-### 🎨 Modern User Experience
-- **Responsive Design**: Fully responsive interface works on desktop, tablet, and mobile
-- **Dark/Light Mode**: Toggle between dark and light themes
-- **Intuitive Navigation**: Clean, modern interface built with Shadcn/UI components
-- **Real-time Updates**: Live updates using optimistic UI patterns
-- **Keyboard Shortcuts**: (Planned) Productivity-enhancing keyboard shortcuts
+### 🏢 Workspace Multi-Tenancy & SaaS Quotas (`/settings`)
+- **Organization Identity**: Custom workspace subdomain slug, branding, and compliance retention windows (GDPR 24-month standard).
+- **Role-Based Access Control (RBAC)**: Distinct permissions for **Admin**, **Recruiter**, **Hiring Manager**, and **Interviewer**.
+- **Subscription Quotas**: Tier comparison (Starter, Growth, Enterprise) with real-time meters for active jobs, AI resume parses, and seats.
+
+---
+
+## 📸 Screenshots Showcase
+
+### 1. Recruiter Command Center
+![Dashboard Overview](./screenshots/dashboard.png)
+*High-level recruitment overview displaying live KPIs, requisitions needing screening, and recently parsed talent.*
+
+---
+
+### 2. High-Velocity Candidate Triage Mode
+![High-Velocity Triage](./screenshots/triage.png)
+*Rapid-fire screening deck with split-screen PDF preview and keyboard shortcuts (`1` Accept, `2` Reject, `3` Star).*
+
+---
+
+### 3. Job Openings & Pipeline Management
+![Job Management](./screenshots/jobs-management.png)
+*Centralized requisition manager with active application counts, compensation ranges, and direct links to candidate boards.*
+
+---
+
+### 4. Interview Hub & Self-Serve Scheduling
+![Interview Hub](./screenshots/interviews.png)
+*Panel interview agenda, self-serve booking link configuration, and interviewer mode blind screening controls.*
+
+---
+
+### 5. Offer Management & Approvals
+![Offer Management](./screenshots/offers.png)
+*Complete compensation lifecycle tracking with multi-tier approval chains and digital offer letter generation.*
+
+---
+
+### 6. Workspace Multi-Tenancy & SaaS Quotas
+![Workspace Settings](./screenshots/settings.png)
+*Organization profile setup, granular team RBAC permissions, and real-time subscription quota consumption meters.*
+
+---
+
+### 7. AI Resume Ingestion & Parsing
+![Resume Upload](./screenshots/resume-upload.png)
+*Multi-file drag-and-drop resume ingestion powered by Google Gemini AI with automatic duplicate detection.*
+
+---
+
+### 8. Enriched Candidate Profile & Scoring
+![Candidate Profile](./screenshots/candidate-profile.png)
+*Detailed profile view showing AI match score breakdown, verified skills, and work history.*
 
 ---
 
 ## 🛠 Tech Stack
 
-### Frontend
+### Frontend Architecture
 | Technology | Purpose | Version |
-|------------|---------|---------|
-| **Next.js** | React framework with SSR/SSG | 14.2.24 |
-| **React** | UI library | 18.x |
-| **TypeScript** | Type-safe JavaScript | 5.x |
-| **Tailwind CSS** | Utility-first CSS framework | 3.4.1 |
-| **Shadcn/UI** | Component library | Latest |
-| **Radix UI** | Headless UI primitives | Latest |
-| **Framer Motion** | Animation library | 12.5.0 |
-| **Zustand** | State management | 5.0.3 |
-| **React Hook Form** | Form management | 7.55.0 |
-| **TanStack Table** | Data tables | 8.21.2 |
-| **Recharts** | Data visualization | 2.15.1 |
+| :--- | :--- | :--- |
+| **Next.js** | React App Router framework with Turbopack | `16.3.8` |
+| **React** | Core component UI library | `19.2.0` |
+| **TypeScript** | Strict type-safety across client and server | `5.x` |
+| **Tailwind CSS** | Utility-first styling with custom design tokens | `3.4.1` |
+| **Shadcn / Radix UI** | Accessible, unstyled UI primitives | Latest |
+| **Framer Motion** | Fluid layout transitions and animations | `12.5.0` |
+| **Lucide Icons** | Clean vector iconography | `0.482.0` |
+| **Sonner** | Modern toast notification stack | Latest |
 
-### Backend
+### Backend API & Infrastructure
 | Technology | Purpose | Version |
-|------------|---------|---------|
-| **Express.js** | Node.js web framework | 4.19.2 |
-| **TypeScript** | Type-safe JavaScript | 5.x |
-| **Supabase (PostgREST)** | PostgreSQL database via service-role client | 2.x |
-| **jose** | JWT verification (Supabase access tokens) | 6.x |
-| **Helmet** | Security middleware | 8.1.0 |
-| **CORS** | Cross-origin requests | 2.8.5 |
-| **Express Rate Limit** | API rate limiting | 7.5.0 |
-
-### AI & Cloud Services
-| Service | Purpose |
-|---------|---------|
-| **Google Gemini AI** | Resume analysis and NLP |
-| **Supabase Auth** | Passwordless email magic-link authentication |
-| **Supabase Postgres** | Primary database (RLS, deny-by-default) |
-| **Supabase Storage** | Resume file storage (server-side only) |
-
-### Development Tools
-| Tool | Purpose |
-|------|---------|
-| **ESLint** | Code linting |
-| **Nodemon** | Development server |
-| **Concurrently** | Run multiple scripts |
-| **ts-node** | TypeScript execution |
+| :--- | :--- | :--- |
+| **Express.js** | REST API service layer | `4.19.2` |
+| **TypeScript** | Type-safe server endpoints & controllers | `5.x` |
+| **Supabase Postgres** | Primary relational database with deny-by-default RLS | `2.117.2` |
+| **jose** | High-performance JWT verification for Supabase Auth | `6.2.12` |
+| **Google Gemini AI** | Deep semantic resume parsing and scoring | `0.24.0` |
+| **Helmet & CORS** | HTTP security headers and origin enforcement | `8.1.0` |
+| **Express Rate Limit** | Tiered API endpoint protection | `7.5.0` |
 
 ---
 
-## 🏗 Architecture
+## 🏗 Architecture & Data Flow
 
-### System Architecture Diagram
-
+### Architecture Diagram
 ![Architecture Diagram](./screenshots/architecture.png)
 
-### Architecture Overview
-
-HireNexa follows a modern **three-tier architecture** with clear separation of concerns:
-
-#### 1. **Presentation Layer (Frontend)**
-- **Next.js 14** with App Router for server-side rendering and optimal performance
-- **TypeScript** for type safety and better developer experience
-- **Tailwind CSS + Shadcn/UI** for consistent, accessible UI components
-- **Zustand** for lightweight state management
-- **React Hook Form** for efficient form handling
-
-#### 2. **Application Layer (Backend API)**
-- **Express.js** REST API with TypeScript
-- **JWT-based authentication**: Supabase access tokens verified with `jose` (HS256, `aud: authenticated`)
-- **Middleware stack**: CORS, Helmet (security), Rate Limiting
-- **MVC pattern**: Organized into routes, controllers, and mappers
-- **Error handling**: Centralized error handling with Postgres error-code mapping
-
-#### 3. **Data Layer**
-- **Supabase Postgres** accessed through the service-role client (PostgREST); RLS is deny-by-default so the browser can never query tables directly
-- **Supabase Storage** for resume file storage (server-side only; the browser never talks to storage directly)
-- **Google Gemini AI** for intelligent resume parsing and analysis
-
-### Data Flow
-
+### Three-Tier Architecture
 ```
-User → Next.js Frontend → Supabase Auth (magic link) → Express API → Postgres/Storage/Gemini AI
-                                                               ↓
-                                                        Response with Data
+┌─────────────────────────────────────────────────────────────────────────┐
+│                       Client Presentation Tier                          │
+│     Next.js 16 App Router • React 19 • Tailwind CSS • Shadcn UI         │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │ HTTPS / Bearer JWT
+                                     ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Application API Tier                            │
+│     Express.js • JWT Verification (jose) • Rate Limiting • Helmet       │
+└──────────────┬─────────────────────┬────────────────────┬───────────────┘
+               │                     │                    │
+               ▼                     ▼                    ▼
+┌─────────────────────────┐ ┌──────────────────┐ ┌────────────────────────┐
+│    Supabase Postgres    │ │ Supabase Storage │ │    Google Gemini AI    │
+│  Relational DB with RLS │ │ Signed File URLs │ │ Resume Extraction & NLP│
+└─────────────────────────┘ └──────────────────┘ └────────────────────────┘
 ```
 
-1. **Authentication Flow**:
-   - User requests a magic link; Supabase emails a one-time sign-in link
-   - Frontend receives a Supabase session (access token) and stores it
-   - Token sent with API requests as a Bearer token
-   - Backend verifies the token with `jose` and auto-provisions the `users` row on first use
-   - Role/admin checks read fresh role data from Postgres
-
-2. **Resume Upload Flow**:
-   - User uploads resume via drag-and-drop
-   - File hashed for duplicate detection, sent to Gemini AI for analysis
-   - File uploaded to Supabase Storage (1-hour signed URL)
-   - Analysis stored in `resumes` table
-
-3. **Candidate Management Flow**:
-   - CRUD operations via REST API
-   - Optimistic UI updates for instant feedback
-   - Real-time validation with React Hook Form
-   - Postgres constraints + unique indexes for data consistency
-
-### Database Schema
-
-**Tables** (see `supabase/schema.sql`):
-- `users`: accounts and roles (`user` / `admin` / `recruiter`)
-- `resumes`: resume metadata, file hash, AI analysis
-- `jobs`: job postings, requirements, metadata
-- `job_candidates`: candidates per job (Kanban pipeline)
-- `vendors`: recruitment vendor information
-- `company_feedback`: feedback left on a user's resume
-
-### Security Features
-
-- **Authentication**: Supabase Auth passwordless magic links; server verifies JWTs
-- **Authorization**: Role-based access control (RBAC) + row-level ownership checks
-- **Row Level Security**: deny-by-default RLS — no client-side PostgREST access at all
-- **Data Validation**: Input validation on both client and server
-- **Rate Limiting**: API rate limiting to prevent abuse
-- **Helmet.js**: Security headers (XSS, CSP, etc.)
-- **CORS**: Configured cross-origin resource sharing
-- **Environment Variables**: Sensitive data stored in env files
+1. **Authentication**: Users sign in via passwordless email magic links through Supabase Auth. The client attaches the JWT as a `Bearer` token verified server-side with `jose`.
+2. **Resume Parsing**: Resumes are converted and processed server-side via Google Gemini AI; file hashes detect duplicate submissions before persistence.
+3. **Storage Security**: Resumes are held in private Supabase Storage buckets, accessed only via short-lived signed URLs generated on demand.
 
 ---
 
-## 📸 Screenshots
+## 🇮🇳 Indian Hiring Ecosystem Pre-Configuration
 
-### Dashboard Overview
-![Dashboard](./screenshots/dashboard.png)
-*Main dashboard showing key metrics, candidate pipeline, and recent activity*
+HireNexa includes pre-configured datasets and workflows tailored to the high-velocity Indian tech ecosystem:
 
-### AI-Powered Resume Upload & Analysis
-![Resume Upload](./screenshots/resume-upload.png)
-*Drag-and-drop resume upload with instant AI-powered analysis and skill extraction*
-
-### Job Management
-![Jobs Management](./screenshots/jobs-management.png)
-*Comprehensive job posting management with filtering and search capabilities*
-
-### Candidate Profile
-![Candidate Profile](./screenshots/candidate-profile.png)
-*Detailed candidate profile with AI match scoring, timeline, and activity tracking*
+* **Top Hubs & Companies**: Pre-wired for roles across Bengaluru (HSR Layout, Koramangala, Bellandur), Hyderabad, Gurgaon, and Pune (Zepto, Razorpay, Swiggy, CRED, Flipkart).
+* **Currency & CTC Formatting**: Native support for Indian compensation structures (`₹ Lakhs / Crores CTC`, Joining Bonuses, and ESOPs).
+* **Notice Period Dynamics**: Automatic tagging for `Immediate Joiner`, `Serving Notice (LWD in 15 days)`, `30 Days`, and `60 Days`.
+* **Tier-1 / Tier-2 Institutes**: Automatic parsing and recognition for IITs, BITS Pilani, NITs, IIITs, and DTU.
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
+- **Node.js** `20.x` or higher ([Download](https://nodejs.org/))
+- **npm** or **yarn**
+- **Git**
+- A [Supabase](https://supabase.com/) account
+- A [Google AI Studio](https://makersuite.google.com/) Gemini API key
 
-Before you begin, ensure you have the following installed:
-- **Node.js** 18.x or higher ([Download](https://nodejs.org/))
-- **npm** or **yarn** package manager
-- **Git** for version control
-
-You'll also need accounts for:
-- [Supabase](https://supabase.com/) (database, authentication + file storage)
-- [Google AI Studio](https://makersuite.google.com/) (Gemini API key)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/HireNexa.git
-   cd HireNexa
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-
-   Create a `.env` file in the root directory for backend configuration:
-   ```bash
-   cp .env.example .env
-   ```
-
-   Update `.env` with your credentials:
-   ```bash
-   # Supabase (backend) — Project Settings > API
-   SUPABASE_URL=https://your-project-ref.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-
-   # Supabase Storage (resume files; optional — defaults to `resumes`)
-   SUPABASE_STORAGE_BUCKET=resumes
-
-   # Google Gemini AI
-   GEMINI_API_KEY=your-gemini-api-key
-
-   # Server
-   PORT=5001
-   NODE_ENV=development
-   ```
-
-   Create a `.env.local` file for frontend configuration:
-   ```bash
-   cp .env.local.example .env.local
-   ```
-
-   Update `.env.local`:
-   ```bash
-   # Supabase (frontend) — safe to expose; magic-link auth only
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-
-   # API URL
-   NEXT_PUBLIC_API_URL=http://localhost:5001/api
-   ```
-
-4. **Set up Supabase**
-   - Create a project at [supabase.com](https://supabase.com/)
-   - Open the **SQL Editor** and run the contents of `supabase/schema.sql`
-     (creates tables, indexes, triggers, and deny-by-default RLS)
-   - Copy the URL, service-role key, and JWT secret into `.env`
-   - Under **Authentication → URL Configuration**, set the Site URL and add
-     `{origin}/login` (e.g. `http://localhost:3000/login`) to Redirect URLs so
-     magic links work in development
-   - Migration from the old Firebase/MongoDB backend? See
-     [`DATA-MIGRATION.md`](./DATA-MIGRATION.md)
-
-5. **Set up Supabase Storage**
-   - Create a Storage bucket named `resumes` in the Supabase dashboard
-     (or set `SUPABASE_STORAGE_BUCKET` to any existing bucket name)
-   - No CORS or IAM setup: files are written and read server-side only
-     through the service-role client
-
-6. **Start the development servers**
-   ```bash
-   # Run both frontend and backend
-   npm run dev
-
-    # Or run separately:
-    npm run dev:frontend  # Frontend on http://localhost:3000
-    npm run dev:server    # Backend on http://localhost:5001
-   ```
-
-7. **Access the application**
-   - Open your browser and navigate to `http://localhost:3000`
-   - Sign in with your email (a magic link is sent to your inbox)
-   - Grant yourself admin with `node server/scripts/make-admin.js <email>`
-   - Start exploring HireNexa!
-
-### Building for Production
-
+### 1. Clone & Install
 ```bash
-# Build both frontend and backend
-npm run build
-
-# Start production servers
-npm start
+git clone https://github.com/karthikeya1220/HireNexa.git
+cd HireNexa
+npm install
 ```
+
+### 2. Configure Environment Variables
+Create `.env` in the root directory for server configuration:
+```env
+# Supabase Backend
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+SUPABASE_STORAGE_BUCKET=resumes
+
+# Google Gemini AI
+GEMINI_API_KEY=your-gemini-api-key
+
+# Server
+PORT=5001
+NODE_ENV=development
+```
+
+Create `.env.local` for the Next.js frontend:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+NEXT_PUBLIC_API_URL=http://localhost:5001/api
+```
+
+### 3. Database Setup
+1. In your [Supabase Dashboard](https://supabase.com/), navigate to the **SQL Editor**.
+2. Run the script found in `supabase/schema.sql` to generate all tables, foreign keys, and RLS policies.
+3. Under **Authentication → URL Configuration**, add `http://localhost:3000/login` to Redirect URLs.
+
+### 4. Run Development Servers
+```bash
+npm run dev
+```
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:5001/api`
 
 ---
 
-## 🌐 Deployment
+## 🌐 Production Build & Deployment
 
-### Frontend Deployment (Vercel - Recommended)
+### Build Verification
+```bash
+# Verify both Next.js frontend and Express TypeScript server
+npm run build
+```
 
-1. **Push your code to GitHub**
-   ```bash
-   git add .
-   git commit -m "Ready for deployment"
-   git push origin main
-   ```
-
-2. **Deploy to Vercel**
-   - Go to [Vercel](https://vercel.com/)
-   - Import your GitHub repository
-   - Configure environment variables (copy from `.env.local`)
-   - Deploy!
-
-3. **Alternative: Manual Deployment**
-   ```bash
-   npm run build:frontend
-   # Upload the `.next` folder to your hosting provider
-   ```
-
-### Backend Deployment (Render/Railway/Heroku)
-
-#### Option 1: Render (Recommended — one-click blueprint)
-
-1. Push this repository to GitHub (Render reads `render.yaml` at the repo root)
-2. In [Render](https://render.com/): **New + → Blueprint →** select the repository
-3. Enter the prompted secrets and set:
-   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API)
-   - `GEMINI_API_KEY`, `SUPABASE_STORAGE_BUCKET` (optional; defaults to `resumes`)
-   - `CORS_ORIGINS` = your Vercel URL, e.g. `https://hirenexa.vercel.app`
-4. Deploy — build `npm ci && npm run build:server`, start `node dist/server/server.js`,
-   health check `/api/health` (returns 503 until the Supabase env vars are valid)
-5. Point the frontend at it: set `NEXT_PUBLIC_API_URL=https://<your-service>.onrender.com/api`
-   in Vercel → Settings → Environment Variables, then **redeploy the frontend**
-   (NEXT_PUBLIC_* values are baked in at build time)
-
-Manual alternative (no blueprint): Build Command `npm run build:server`,
-Start Command `npm run start:server`, Node environment, env vars from `.env`.
-
-Note: the free plan spins the service down after inactivity (~50s cold start on
-the first request).
-
-#### Option 2: Railway
-
-1. Install Railway CLI:
-   ```bash
-   npm install -g @railway/cli
-   ```
-
-2. Deploy:
-   ```bash
-   railway login
-   railway init
-   railway up
-   ```
-
-3. Add environment variables via Railway dashboard
-
-#### Option 3: Heroku
-
-1. Install Heroku CLI and login:
-   ```bash
-   heroku login
-   ```
-
-2. Create and deploy:
-   ```bash
-   heroku create hirenexa-api
-   git push heroku main
-   ```
-
-3. Set environment variables:
-   ```bash
-   heroku config:set SUPABASE_URL=your-supabase-url
-   heroku config:set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-   heroku config:set GEMINI_API_KEY=your-api-key
-   # ... add all other variables
-   ```
-
-### Database Deployment (Supabase)
-
-1. Create a project at [supabase.com](https://supabase.com/)
-2. Run `supabase/schema.sql` in the SQL Editor
-3. Under Authentication → URL Configuration, set Site URL and add your
-   production `/login` redirect URL
-4. Copy the URL and service-role key into your host's env vars
-
-### Environment Variables Checklist
-
-Make sure all these are set in your production environment:
-- ✅ `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-- ✅ `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- ✅ `SUPABASE_STORAGE_BUCKET` (optional; defaults to `resumes`)
-- ✅ `GEMINI_API_KEY`
-- ✅ `NEXT_PUBLIC_API_URL` (your backend URL)
+### Deployment Options
+- **Frontend**: Deploy directly to [Vercel](https://vercel.com/) with zero configuration.
+- **Backend**: Deploy using the included `render.yaml` blueprint on [Render](https://render.com/) or Railway.
+- **Database & Storage**: Managed on [Supabase](https://supabase.com/).
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+3. Commit your Changes (`git commit -m 'feat: add AmazingFeature'`)
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
-
-### Development Guidelines
-
-- Follow the existing code style
-- Write meaningful commit messages
-- Add tests for new features
-- Update documentation as needed
-- Ensure all tests pass before submitting PR
 
 ---
 
 ## 📝 License
 
-Distributed under the MIT License. See `LICENSE` file for more information.
+Distributed under the MIT License. See `LICENSE` for more information.
 
 ---
 
 ## 👨‍💻 Author
 
 **Darshan Karthikeya**
-
 - GitHub: [@karthikeya1220](https://github.com/karthikeya1220)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-
----
-
-## 🙏 Acknowledgments
-
-- [Next.js](https://nextjs.org/) - The React Framework
-- [Shadcn/UI](https://ui.shadcn.com/) - Beautiful UI Components
-- [Supabase](https://supabase.com/) - Database & Authentication
-- [Google Gemini](https://deepmind.google/technologies/gemini/) - AI Platform
-
----
 
 <div align="center">
 
-**Made with ❤️ by Darshan Karthikeya**
+**Made with ❤️ for modern recruitment teams**
 
-⭐ Star this repo if you find it helpful!
+⭐ Star this repository if you find it helpful!
 
 </div>
