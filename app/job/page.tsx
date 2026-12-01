@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Card, CardContent } from "@/components/ui/card"
 import apiClient from "@/lib/api-client"
-import { INDIAN_SEED_JOBS } from "@/lib/seed-data"
 
 // Import components
 import { JobCard } from "@/components/job/job-card"
@@ -131,13 +130,12 @@ export default function JobPage() {
           }
         });
 
-        const finalJobs = transformedJobs.length > 0 ? transformedJobs : INDIAN_SEED_JOBS
-        setJobs(finalJobs)
-        setFilteredJobs(finalJobs)
+        setJobs(transformedJobs)
+        setFilteredJobs(transformedJobs)
       } catch (error) {
-        console.error("Error fetching jobs, using seed data:", error)
-        setJobs(INDIAN_SEED_JOBS)
-        setFilteredJobs(INDIAN_SEED_JOBS)
+        console.error("Error fetching jobs:", error)
+        setJobs([])
+        setFilteredJobs([])
       } finally {
         setIsLoading(false)
       }

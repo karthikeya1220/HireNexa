@@ -39,7 +39,6 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import apiClient from "@/lib/api-client"
 import type { Job } from "@/types/jobs"
-import { INDIAN_SEED_JOBS, INDIAN_SEED_PROFILES } from "@/lib/seed-data"
 
 interface ResumeItem {
   _id: string
@@ -117,15 +116,15 @@ export default function DashboardOverviewPage() {
           metadata: job.metadata || {},
           assigned_recruiters: job.assigned_recruiters || [],
         }))
-        setJobs(transformedJobs.length > 0 ? transformedJobs : INDIAN_SEED_JOBS)
+        setJobs(transformedJobs)
       } else {
-        setJobs(INDIAN_SEED_JOBS)
+        setJobs([])
       }
 
-      if (resumesResponse.status === "fulfilled" && Array.isArray(resumesResponse.value) && resumesResponse.value.length > 0) {
+      if (resumesResponse.status === "fulfilled" && Array.isArray(resumesResponse.value)) {
         setResumes(resumesResponse.value)
       } else {
-        setResumes(INDIAN_SEED_PROFILES as any)
+        setResumes([])
       }
     } catch (err: any) {
       console.error("Failed to load dashboard data:", err)

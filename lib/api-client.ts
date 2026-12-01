@@ -21,6 +21,26 @@ const getAuthToken = async (forceRefresh = false): Promise<string | null> => {
   }
 };
 
+// Workspace context header helper (persisted in localStorage for fast reloads)
+const WORKSPACE_STORAGE_KEY = 'hirenexa_workspace_id';
+let activeWorkspaceIdCache: string | null = null;
+
+export const setActiveWorkspaceId = (id: string | null) => {
+  activeWorkspaceIdCache = id;
+  if (typeof window !== 'undefined') {
+    if (id) window.localStorage.setItem(WORKSPACE_STORAGE_KEY, id);
+    else window.localStorage.removeItem(WORKSPACE_STORAGE_KEY);
+  }
+};
+
+export const getActiveWorkspaceId = (): string | null => {
+  if (activeWorkspaceIdCache) return activeWorkspaceIdCache;
+  if (typeof window !== 'undefined') {
+    activeWorkspaceIdCache = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
+  }
+  return activeWorkspaceIdCache;
+};
+
 // Create headers with authorization token
 const createHeaders = async (additionalHeaders: Record<string, string> = {}, skipAuth = false): Promise<Record<string, string>> => {
   const headers: Record<string, string> = {
@@ -32,6 +52,10 @@ const createHeaders = async (additionalHeaders: Record<string, string> = {}, ski
     const token = await getAuthToken(false);
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
+    }
+    const workspaceId = getActiveWorkspaceId();
+    if (workspaceId) {
+      headers['X-Workspace-Id'] = workspaceId;
     }
   }
   
@@ -443,6 +467,63 @@ const apiClient = {
       }
       return { data: await response.arrayBuffer() };
     },
+  },
+
+  workspaces: {
+    list: () => fetcher({ url: '/workspaces' }),
+    create: (data: { name: string; slug?: string; domain?: string; company_size?: string }) =>
+      fetcher({ url: '/workspaces', method: 'POST', body: data }),
+    switch: (workspaceId: string) =>
+      fetcher({ url: '/workspaces/switch', method: 'POST', body: { workspaceId } }),
+    getCurrent: () => fetcher({ url: '/workspaces/current' }),
+    updateCurrent: (data: { name?: string; slug?: string; domain?: string; company_size?: string }) =>
+      fetcher({ url: '/workspaces/current', method: 'PATCH', body: data }),
+    getMembers: () => fetcher({ url: '/workspaces/current/members' }),
+    inviteMember: (data: { email: string; name?: string; role: string; department?: string }) =>
+      fetcher({ url: '/workspaces/current/invites', method: 'POST', body: data }),
+    acceptInvite: (token: string) =>
+      fetcher({ url: `/workspaces/invites/${encodeURIComponent(token)}/accept`, method: 'POST' }),
+    removeMember: (memberId: string) =>
+      fetcher({ url: `/workspaces/current/members/${memberId}`, method: 'DELETE' }),
+    seedDemo: () => fetcher({ url: '/workspaces/current/seed-demo', method: 'POST' }),
+  },
+
+  interviews: {
+    list: (params?: { status?: string; today?: boolean }) => {
+      const qs = new URLSearchParams();
+      if (params?.status) qs.set('status', params.status);
+      if (params?.today) qs.set('today', 'true');
+      const query = qs.toString();
+      return fetcher({ url: `/interviews${query ? `?${query}` : ''}` });
+    },
+    create: (data: Record<string, unknown>) =>
+      fetcher({ url: '/interviews', method: 'POST', body: data }),
+    update: (id: string, data: Record<string, unknown>) =>
+      fetcher({ url: `/interviews/${id}`, method: 'PATCH', body: data }),
+    submitScorecard: (id: string, data: { scores: Record<string, number>; notes?: string }) =>
+      fetcher({ url: `/interviews/${id}/scorecard`, method: 'POST', body: data }),
+  },
+
+  offers: {
+    list: (status?: string) =>
+      fetcher({ url: `/offers${status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : ''}` }),
+    create: (data: Record<string, unknown>) =>
+      fetcher({ url: '/offers', method: 'POST', body: data }),
+    update: (id: string, data: Record<string, unknown>) =>
+      fetcher({ url: `/offers/${id}`, method: 'PATCH', body: data }),
+    send: (id: string) =>
+      fetcher({ url: `/offers/${id}/send`, method: 'POST' }),
+    getPublicOffer: (token: string) =>
+      fetcher({ url: `/portal/offer/${encodeURIComponent(token)}`, skipAuth: true }),
+    respondPublicOffer: (token: string, data: { action: 'sign' | 'decline'; signatureName?: string }) =>
+      fetcher({ url: `/portal/offer/${encodeURIComponent(token)}/respond`, method: 'POST', body: data, skipAuth: true }),
+  },
+
+  billing: {
+    createCheckout: (plan: 'growth' | 'enterprise', interval: 'monthly' | 'annually') =>
+      fetcher({ url: '/billing/checkout', method: 'POST', body: { plan, interval } }),
+    createPortal: () =>
+      fetcher({ url: '/billing/portal', method: 'POST' }),
   },
 };
 

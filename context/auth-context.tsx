@@ -3,7 +3,25 @@
 import { createContext, useCallback, useContext, useEffect, useState, useRef } from "react"
 import { type AuthUser, sessionUser, supabase } from "@/lib/supabase"
 import type { UserProfile } from "@/types/user"
-import apiClient from "@/lib/api-client"
+import apiClient, { setActiveWorkspaceId } from "@/lib/api-client"
+
+export interface WorkspaceSummary {
+  id: string;
+  name: string;
+  slug: string;
+  domain?: string | null;
+  company_size?: string | null;
+  plan: 'starter' | 'growth' | 'enterprise';
+  subscription_status: string;
+  myRole: 'owner' | 'admin' | 'recruiter' | 'hiring_manager' | 'interviewer';
+  ai_credits_used?: number;
+  limits?: {
+    seats: number;
+    activeJobs: number;
+    aiCreditsPerMonth: number;
+    label: string;
+  };
+}
 
 // Define an interface for API responses to fix type issues
 interface UserProfileResponse {
@@ -18,7 +36,12 @@ interface AuthContextType {
   userProfile: UserProfile | null;
   loading: boolean;
   isAdmin: boolean;
+  workspaces: WorkspaceSummary[];
+  activeWorkspace: WorkspaceSummary | null;
+  workspaceLoading: boolean;
   refreshUserProfile: () => Promise<void>;
+  refreshWorkspaces: () => Promise<void>;
+  switchWorkspace: (workspaceId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -26,7 +49,12 @@ const AuthContext = createContext<AuthContextType>({
   userProfile: null,
   loading: true,
   isAdmin: false,
-  refreshUserProfile: async () => {}
+  workspaces: [],
+  activeWorkspace: null,
+  workspaceLoading: true,
+  refreshUserProfile: async () => {},
+  refreshWorkspaces: async () => {},
+  switchWorkspace: async () => {},
 })
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -34,6 +62,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([])
+  const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceSummary | null>(null)
+  const [workspaceLoading, setWorkspaceLoading] = useState(true)
   const initialLoadAttempted = useRef(false)
   const refreshTimeout = useRef<NodeJS.Timeout | null>(null)
   // In-flight guard kept in a ref (not state) so refreshUserProfile keeps a
@@ -101,12 +132,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  const refreshWorkspaces = useCallback(async () => {
+    setWorkspaceLoading(true);
+    try {
+      const res = (await apiClient.workspaces.list()) as {
+        workspaces: WorkspaceSummary[];
+        activeWorkspaceId: string | null;
+      };
+      const list = Array.isArray(res?.workspaces) ? res.workspaces : [];
+      setWorkspaces(list);
+      const selected =
+        list.find((w) => w.id === res?.activeWorkspaceId) || list[0] || null;
+      setActiveWorkspace(selected);
+      setActiveWorkspaceId(selected?.id ?? null);
+    } catch (err) {
+      console.error("Error loading workspaces:", err);
+      setWorkspaces([]);
+      setActiveWorkspace(null);
+    } finally {
+      setWorkspaceLoading(false);
+    }
+  }, []);
+
+  const switchWorkspace = useCallback(
+    async (workspaceId: string) => {
+      await apiClient.workspaces.switch(workspaceId);
+      setActiveWorkspaceId(workspaceId);
+      const found = workspaces.find((w) => w.id === workspaceId) || null;
+      setActiveWorkspace(found);
+    },
+    [workspaces]
+  );
+
   // Sync local state + profile for a Supabase auth user (or sign-out).
   const syncAuthUser = useCallback(async (authUser: AuthUser | null) => {
     if (!authUser) {
       setUser(null);
       setUserProfile(null);
       setIsAdmin(false);
+      setWorkspaces([]);
+      setActiveWorkspace(null);
+      setActiveWorkspaceId(null);
+      setWorkspaceLoading(false);
       initialLoadAttempted.current = true;
       setLoading(false);
       return;
@@ -126,6 +193,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const userData = response as UserProfileResponse;
       setUserProfile(userData as unknown as UserProfile);
       setIsAdmin(userData?.role === 'admin');
+      await refreshWorkspaces();
       initialLoadAttempted.current = true;
       setLoading(false);
     } catch (error) {
@@ -188,7 +256,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [syncAuthUser]);
 
   return (
-    <AuthContext.Provider value={{ user, userProfile, loading, isAdmin, refreshUserProfile }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        userProfile,
+        loading,
+        isAdmin,
+        workspaces,
+        activeWorkspace,
+        workspaceLoading,
+        refreshUserProfile,
+        refreshWorkspaces,
+        switchWorkspace,
+      }}
+    >
       {!loading && children}
     </AuthContext.Provider>
   );
