@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { supabaseAdmin, isUuid } from '../db';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { sendEmail, renderEmailLayout } from '../utils/email';
 
 interface AuthRequest extends Request {
   user?: {
@@ -94,8 +95,25 @@ export const sendCandidateEmail = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: 'Recipient, subject, and body are required' });
     }
 
+    const emailHtml = renderEmailLayout(
+      subject,
+      body
+        .split('\n')
+        .map((line: string) => (line.trim() ? `<p>${line}</p>` : '<br/>'))
+        .join('')
+    );
+
+    const dispatchResult = await sendEmail({
+      to: recipientEmail,
+      subject,
+      html: emailHtml,
+      text: body,
+      replyTo: senderEmail,
+    });
+
     const emailRecord = {
-      id: `mail_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: dispatchResult.id,
+      provider: dispatchResult.provider,
       type: type || 'communication',
       subject,
       body,
@@ -133,8 +151,6 @@ export const sendCandidateEmail = async (req: AuthRequest, res: Response) => {
       .eq('filename', candidateFilename);
 
     if (updateErr) throw updateErr;
-
-    console.log(`[Email Dispatch] Mock email sent to ${recipientEmail} with subject: "${subject}"`);
 
     res.status(200).json({
       message: 'Email delivered and recorded in candidate activity timeline',

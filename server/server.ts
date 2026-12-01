@@ -6,8 +6,12 @@ import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth';
 import resumeRoutes from './routes/resume';
 import jobRoutes from './routes/job';
-import vendorRoutes from './routes/vendor';
 import portalRoutes from './routes/portal';
+import workspaceRoutes from './routes/workspace';
+import interviewRoutes from './routes/interviews';
+import offerRoutes from './routes/offers';
+import billingRoutes from './routes/billing';
+import { handleStripeWebhook } from './controllers/billingController';
 import { corsOptions } from './config/cors';
 // Importing db.ts validates Supabase env (fail-fast in production) and creates
 // the service-role client every controller shares.
@@ -52,6 +56,9 @@ const authLimiter = rateLimit({
 });
 app.use('/api/auth', authLimiter);
 
+// Stripe webhook MUST receive the raw body before express.json() parses it.
+app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook);
+
 // JSON body parsers. Two endpoints legitimately carry large payloads (base64
 // resume upload, AI match analysis), so their route-scoped parsers run FIRST
 // and claim those paths; everything else gets the tight 1mb default. (The old
@@ -85,9 +92,12 @@ app.get('/api/health', async (req: Request, res: Response) => {
 // Mount API routes
 app.use('/api/portal', portalRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/workspaces', workspaceRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/jobs', jobRoutes);
-app.use('/api/vendors', vendorRoutes);
+app.use('/api/interviews', interviewRoutes);
+app.use('/api/offers', offerRoutes);
+app.use('/api/billing', billingRoutes);
 
 // 404 handler (registered before the error handler so later routes are covered)
 app.use((req: Request, res: Response) => {
