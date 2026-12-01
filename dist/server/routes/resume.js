@@ -6,11 +6,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const resumeController_1 = require("../controllers/resumeController");
 const authMiddleware_1 = require("../middlewares/authMiddleware");
+const workspaceMiddleware_1 = require("../middlewares/workspaceMiddleware");
 const aiQuota_1 = require("../middlewares/aiQuota");
 const router = express_1.default.Router();
 // CORS is applied once at the server level (api/server.ts) — no per-router layer.
-// Apply authentication middleware to all routes
-router.use(authMiddleware_1.authenticate);
+// Apply authentication and workspace context to all routes
+router.use(authMiddleware_1.authenticate, workspaceMiddleware_1.requireWorkspace);
 // Admin routes (must come before routes with params)
 router.get('/admin/all', authMiddleware_1.isAdmin, resumeController_1.getAllResumes);
 // Full AI analysis + S3 upload + save pipeline (server-side secrets) —

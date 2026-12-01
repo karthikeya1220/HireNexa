@@ -56,7 +56,7 @@ const findResumeByIdForUser = async (id, userId) => {
 // -> Supabase Storage upload -> signed URL -> save. Replaces the old client-side flow that
 // shipped the AWS secret key and Gemini API key to the browser.
 const analyzeAndUpload = async (req, res) => {
-    var _a, _b;
+    var _a, _b, _c, _d;
     try {
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
         if (!userId) {
@@ -121,6 +121,7 @@ const analyzeAndUpload = async (req, res) => {
         const { data: savedRow, error: saveError } = await db_1.supabaseAdmin
             .from('resumes')
             .insert({
+            workspace_id: (_d = (_c = req.workspace) === null || _c === void 0 ? void 0 : _c.id) !== null && _d !== void 0 ? _d : null,
             user_id: userId,
             filename: uniqueFilename,
             filelink,
@@ -250,7 +251,7 @@ const checkDuplicateResume = async (req, res) => {
 exports.checkDuplicateResume = checkDuplicateResume;
 // Save resume data (client-side analyzed fallback path)
 const saveResume = async (req, res) => {
-    var _a, _b;
+    var _a, _b, _c, _d;
     try {
         const { filename, filelink, fileHash, analysis, vendor_id, vendor_name, userId } = req.body;
         const userIdentifier = ((_a = req.user) === null || _a === void 0 ? void 0 : _a.uid) || userId;
@@ -275,6 +276,7 @@ const saveResume = async (req, res) => {
         const { data: newResume, error: createError } = await db_1.supabaseAdmin
             .from('resumes')
             .insert({
+            workspace_id: (_d = (_c = req.workspace) === null || _c === void 0 ? void 0 : _c.id) !== null && _d !== void 0 ? _d : null,
             user_id: userIdentifier,
             filename,
             filelink,
@@ -300,7 +302,7 @@ const saveResume = async (req, res) => {
 exports.saveResume = saveResume;
 // Get all resumes for a user
 const getUserResumes = async (req, res) => {
-    var _a, _b;
+    var _a, _b, _c;
     try {
         // Try to get userId from multiple places (token first, always)
         const queryUserId = req.query.userId;
@@ -309,11 +311,16 @@ const getUserResumes = async (req, res) => {
         if (!userIdentifier) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        const { data: resumes, error } = await db_1.supabaseAdmin
+        let query = db_1.supabaseAdmin
             .from('resumes')
-            .select('*')
-            .eq('user_id', userIdentifier)
-            .order('uploaded_at', { ascending: false });
+            .select('*');
+        if ((_c = req.workspace) === null || _c === void 0 ? void 0 : _c.id) {
+            query = query.eq('workspace_id', req.workspace.id);
+        }
+        else {
+            query = query.eq('user_id', userIdentifier);
+        }
+        const { data: resumes, error } = await query.order('uploaded_at', { ascending: false });
         if (error)
             throw error;
         return res.status(200).json((resumes !== null && resumes !== void 0 ? resumes : []).map((row) => (0, Resume_1.toResume)(row)));

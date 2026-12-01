@@ -11,8 +11,12 @@ const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
 const auth_1 = __importDefault(require("./routes/auth"));
 const resume_1 = __importDefault(require("./routes/resume"));
 const job_1 = __importDefault(require("./routes/job"));
-const vendor_1 = __importDefault(require("./routes/vendor"));
 const portal_1 = __importDefault(require("./routes/portal"));
+const workspace_1 = __importDefault(require("./routes/workspace"));
+const interviews_1 = __importDefault(require("./routes/interviews"));
+const offers_1 = __importDefault(require("./routes/offers"));
+const billing_1 = __importDefault(require("./routes/billing"));
+const billingController_1 = require("./controllers/billingController");
 const cors_2 = require("./config/cors");
 // Importing db.ts validates Supabase env (fail-fast in production) and creates
 // the service-role client every controller shares.
@@ -49,6 +53,8 @@ const authLimiter = (0, express_rate_limit_1.default)({
     legacyHeaders: false,
 });
 app.use('/api/auth', authLimiter);
+// Stripe webhook MUST receive the raw body before express.json() parses it.
+app.post('/api/billing/webhook', express_1.default.raw({ type: 'application/json' }), billingController_1.handleStripeWebhook);
 // JSON body parsers. Two endpoints legitimately carry large payloads (base64
 // resume upload, AI match analysis), so their route-scoped parsers run FIRST
 // and claim those paths; everything else gets the tight 1mb default. (The old
@@ -82,9 +88,12 @@ app.get('/api/health', async (req, res) => {
 // Mount API routes
 app.use('/api/portal', portal_1.default);
 app.use('/api/auth', auth_1.default);
+app.use('/api/workspaces', workspace_1.default);
 app.use('/api/resumes', resume_1.default);
 app.use('/api/jobs', job_1.default);
-app.use('/api/vendors', vendor_1.default);
+app.use('/api/interviews', interviews_1.default);
+app.use('/api/offers', offers_1.default);
+app.use('/api/billing', billing_1.default);
 // 404 handler (registered before the error handler so later routes are covered)
 app.use((req, res) => {
     res.status(404).json({ error: 'Route not found' });

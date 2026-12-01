@@ -1,3 +1,3 @@
 import type { Response, NextFunction } from 'express';
-import type { AuthenticatedRequest } from './authMiddleware';
-export declare const aiDailyQuota: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void | Response<any, Record<string, any>>;
+import type { WorkspaceRequest } from './workspaceMiddleware';
+export declare const aiDailyQuota: (req: WorkspaceRequest, res: Response, next: NextFunction) => Promise<void | Response<any, Record<string, any>>>;

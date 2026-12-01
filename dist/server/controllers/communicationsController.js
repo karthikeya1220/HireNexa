@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendCandidateEmail = exports.generateEmailDraft = void 0;
 const db_1 = require("../db");
 const generative_ai_1 = require("@google/generative-ai");
+const email_1 = require("../utils/email");
 /**
  * Generates context-aware, polished email templates for candidates using Gemini
  */
@@ -72,8 +73,20 @@ const sendCandidateEmail = async (req, res) => {
         if (!recipientEmail || !subject || !body) {
             return res.status(400).json({ error: 'Recipient, subject, and body are required' });
         }
+        const emailHtml = (0, email_1.renderEmailLayout)(subject, body
+            .split('\n')
+            .map((line) => (line.trim() ? `<p>${line}</p>` : '<br/>'))
+            .join(''));
+        const dispatchResult = await (0, email_1.sendEmail)({
+            to: recipientEmail,
+            subject,
+            html: emailHtml,
+            text: body,
+            replyTo: senderEmail,
+        });
         const emailRecord = {
-            id: `mail_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+            id: dispatchResult.id,
+            provider: dispatchResult.provider,
             type: type || 'communication',
             subject,
             body,
@@ -107,7 +120,6 @@ const sendCandidateEmail = async (req, res) => {
             .eq('filename', candidateFilename);
         if (updateErr)
             throw updateErr;
-        console.log(`[Email Dispatch] Mock email sent to ${recipientEmail} with subject: "${subject}"`);
         res.status(200).json({
             message: 'Email delivered and recorded in candidate activity timeline',
             record: emailRecord,

@@ -4,6 +4,8 @@ exports.checkForNewResumes = exports.analyzeMatches = exports.getCandidateFile =
 const db_1 = require("../db");
 const Job_1 = require("../models/Job");
 const JobCandidate_1 = require("../models/JobCandidate");
+const plan_limits_1 = require("../utils/plan-limits");
+const audit_1 = require("../utils/audit");
 const auth_helpers_1 = require("../utils/auth-helpers");
 const gemini_1 = require("../utils/gemini");
 const resumeController_1 = require("./resumeController");
@@ -34,6 +36,9 @@ const pickJobFields = (body) => {
 // user could read/overwrite any job's pipeline).
 const canAccessJob = (req, job) => {
     var _a, _b, _c, _d;
+    if (req.workspace && (job === null || job === void 0 ? void 0 : job.workspace_id)) {
+        return job.workspace_id === req.workspace.id;
+    }
     if ((0, auth_helpers_1.isAdminUser)((_a = req.user) === null || _a === void 0 ? void 0 : _a.role))
         return true;
     if (((_b = job === null || job === void 0 ? void 0 : job.metadata) === null || _b === void 0 ? void 0 : _b.created_by_id) && job.metadata.created_by_id === ((_c = req.user) === null || _c === void 0 ? void 0 : _c.uid))
@@ -41,33 +46,33 @@ const canAccessJob = (req, job) => {
     const uid = (_d = req.user) === null || _d === void 0 ? void 0 : _d.uid;
     return !!uid && Array.isArray(job === null || job === void 0 ? void 0 : job.assigned_recruiters) && job.assigned_recruiters.includes(uid);
 };
-// Fetch one job by id (returns null for missing or malformed ids — Postgres
-// rejects non-uuid params before they hit the table).
-const findJobById = async (id) => {
+// Fetch one job by id (scoped to workspace when provided).
+const findJobById = async (id, workspaceId) => {
     if (!(0, db_1.isUuid)(id))
         return null;
-    const { data, error } = await db_1.supabaseAdmin.from('jobs').select('*').eq('id', id).maybeSingle();
+    let q = db_1.supabaseAdmin.from('jobs').select('*').eq('id', id);
+    if (workspaceId)
+        q = q.eq('workspace_id', workspaceId);
+    const { data, error } = await q.maybeSingle();
     if (error)
         throw error;
-    return data ? (0, Job_1.toJob)(data) : null;
+    if (!data)
+        return null;
+    return { ...(0, Job_1.toJob)(data), workspace_id: data.workspace_id };
 };
 // Get all jobs
 const getAllJobs = async (req, res) => {
     var _a, _b;
     try {
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
-        if (!userId) {
-            return res.status(401).json({ error: 'User not authenticated' });
+        const workspaceId = (_b = req.workspace) === null || _b === void 0 ? void 0 : _b.id;
+        if (!userId || !workspaceId) {
+            return res.status(401).json({ error: 'Workspace authentication required' });
         }
         // Get query parameters — must be a plain string.
         const rawStatus = req.query.status;
         const status = typeof rawStatus === 'string' ? rawStatus : undefined;
-        // Admins see every job; everyone else only sees jobs they created or
-        // were assigned to (same boundary as candidate access).
-        let query = db_1.supabaseAdmin.from('jobs').select('*');
-        if (!(0, auth_helpers_1.isAdminUser)((_b = req.user) === null || _b === void 0 ? void 0 : _b.role)) {
-            query = query.or(`metadata->>created_by_id.eq.${userId},assigned_recruiters.cs.{${userId}}`);
-        }
+        let query = db_1.supabaseAdmin.from('jobs').select('*').eq('workspace_id', workspaceId);
         if (status && status !== 'all') {
             query = query.eq('status', status);
         }
@@ -84,14 +89,14 @@ const getAllJobs = async (req, res) => {
 exports.getAllJobs = getAllJobs;
 // Get job by ID
 const getJobById = async (req, res) => {
-    var _a;
+    var _a, _b;
     try {
         const { id } = req.params;
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
         if (!userId) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_b = req.workspace) === null || _b === void 0 ? void 0 : _b.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }
@@ -105,16 +110,33 @@ const getJobById = async (req, res) => {
 exports.getJobById = getJobById;
 // Create a new job
 const createJob = async (req, res) => {
-    var _a, _b;
+    var _a, _b, _c, _d;
     try {
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
         const userEmail = (_b = req.user) === null || _b === void 0 ? void 0 : _b.email;
-        if (!userId) {
-            return res.status(401).json({ error: 'User not authenticated' });
+        const workspaceId = (_c = req.workspace) === null || _c === void 0 ? void 0 : _c.id;
+        if (!userId || !workspaceId) {
+            return res.status(401).json({ error: 'Workspace authentication required' });
+        }
+        // Enforce plan active-job limit
+        const limits = (0, plan_limits_1.getPlanLimits)((_d = req.workspace) === null || _d === void 0 ? void 0 : _d.plan);
+        if (limits.activeJobs > 0) {
+            const { count } = await db_1.supabaseAdmin
+                .from('jobs')
+                .select('id', { count: 'exact', head: true })
+                .eq('workspace_id', workspaceId)
+                .eq('status', 'active');
+            if ((count !== null && count !== void 0 ? count : 0) >= limits.activeJobs) {
+                return res.status(402).json({
+                    error: `Active job limit (${limits.activeJobs}) reached on the ${limits.label} plan. Upgrade to post more jobs.`,
+                    code: 'PLAN_LIMIT_REACHED',
+                });
+            }
         }
         // Create new job with metadata — never let the client set identity fields
         const jobData = {
             ...pickJobFields(req.body),
+            workspace_id: workspaceId,
             metadata: {
                 created_by: userEmail,
                 created_by_id: userId,
@@ -128,6 +150,15 @@ const createJob = async (req, res) => {
             .single();
         if (error)
             throw error;
+        await (0, audit_1.recordAuditLog)({
+            workspaceId,
+            actorId: userId,
+            actorEmail: userEmail,
+            action: 'job.created',
+            targetType: 'job',
+            targetId: job.id,
+            metadata: { title: job.title },
+        });
         res.status(201).json((0, Job_1.toJob)(job));
     }
     catch (error) {
@@ -141,7 +172,7 @@ const createJob = async (req, res) => {
 exports.createJob = createJob;
 // Update an existing job
 const updateJob = async (req, res) => {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f, _g;
     try {
         const { id } = req.params;
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
@@ -150,12 +181,16 @@ const updateJob = async (req, res) => {
         if (!userId) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_d = req.workspace) === null || _d === void 0 ? void 0 : _d.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }
-        // Check if user can modify this job
-        const isAuthorized = (0, auth_helpers_1.isAdminUser)(userRole) || (0, auth_helpers_1.canModifyResource)(userId, (_d = job.metadata) === null || _d === void 0 ? void 0 : _d.created_by_id);
+        // Check if user can modify this job (workspace owner/admin/recruiter or creator)
+        const wsRole = (_e = req.workspace) === null || _e === void 0 ? void 0 : _e.role;
+        const isAuthorized = wsRole === 'owner' ||
+            wsRole === 'admin' ||
+            wsRole === 'recruiter' ||
+            (0, auth_helpers_1.canModifyResource)(userId, (_f = job.metadata) === null || _f === void 0 ? void 0 : _f.created_by_id);
         if (!isAuthorized) {
             return res.status(403).json({ error: 'Not authorized to update this job' });
         }
@@ -164,7 +199,7 @@ const updateJob = async (req, res) => {
         const updatedJobData = {
             ...pickJobFields(req.body),
             metadata: {
-                ...((_e = job.metadata) !== null && _e !== void 0 ? _e : {}),
+                ...((_g = job.metadata) !== null && _g !== void 0 ? _g : {}),
                 last_modified_by: userEmail,
             },
         };
@@ -192,7 +227,7 @@ const updateJob = async (req, res) => {
 exports.updateJob = updateJob;
 // Delete a job
 const deleteJob = async (req, res) => {
-    var _a, _b, _c;
+    var _a, _b, _c, _d, _e;
     try {
         const { id } = req.params;
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
@@ -200,12 +235,15 @@ const deleteJob = async (req, res) => {
         if (!userId) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_c = req.workspace) === null || _c === void 0 ? void 0 : _c.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }
-        // Check if user can delete this job
-        const isAuthorized = (0, auth_helpers_1.isAdminUser)(userRole) || (0, auth_helpers_1.canModifyResource)(userId, (_c = job.metadata) === null || _c === void 0 ? void 0 : _c.created_by_id);
+        // Check if user can delete this job (workspace owner/admin or creator)
+        const wsRole = (_d = req.workspace) === null || _d === void 0 ? void 0 : _d.role;
+        const isAuthorized = wsRole === 'owner' ||
+            wsRole === 'admin' ||
+            (0, auth_helpers_1.canModifyResource)(userId, (_e = job.metadata) === null || _e === void 0 ? void 0 : _e.created_by_id);
         if (!isAuthorized) {
             return res.status(403).json({ error: 'Not authorized to delete this job' });
         }
@@ -223,14 +261,14 @@ const deleteJob = async (req, res) => {
 exports.deleteJob = deleteJob;
 // Get job candidates
 const getJobCandidates = async (req, res) => {
-    var _a;
+    var _a, _b;
     try {
         const { id } = req.params;
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
         if (!userId) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_b = req.workspace) === null || _b === void 0 ? void 0 : _b.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }
@@ -258,7 +296,7 @@ const getJobCandidates = async (req, res) => {
 exports.getJobCandidates = getJobCandidates;
 // Save a list of analyzed candidate matches to the database
 const saveJobCandidates = async (req, res) => {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j;
     try {
         const { id } = req.params;
         const { candidates } = req.body;
@@ -266,7 +304,7 @@ const saveJobCandidates = async (req, res) => {
         if (!userId) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_b = req.workspace) === null || _b === void 0 ? void 0 : _b.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }
@@ -318,9 +356,9 @@ const saveJobCandidates = async (req, res) => {
                     overallAssessment: candidate.matchAnalysis.overallAssessment || ""
                 };
                 const analysis = {
-                    key_skills: ((_b = candidate.analysis) === null || _b === void 0 ? void 0 : _b.key_skills) || [],
-                    education_details: ((_c = candidate.analysis) === null || _c === void 0 ? void 0 : _c.education_details) || [],
-                    work_experience_details: ((_d = candidate.analysis) === null || _d === void 0 ? void 0 : _d.work_experience_details) || []
+                    key_skills: ((_c = candidate.analysis) === null || _c === void 0 ? void 0 : _c.key_skills) || [],
+                    education_details: ((_d = candidate.analysis) === null || _d === void 0 ? void 0 : _d.education_details) || [],
+                    work_experience_details: ((_e = candidate.analysis) === null || _e === void 0 ? void 0 : _e.work_experience_details) || []
                 };
                 const existingTracking = trackingDataMap.get(candidate.filename);
                 const tracking = existingTracking !== null && existingTracking !== void 0 ? existingTracking : {
@@ -328,10 +366,10 @@ const saveJobCandidates = async (req, res) => {
                     statusHistory: [{
                             status: 'pending',
                             timestamp: new Date(),
-                            updatedBy: ((_e = req.user) === null || _e === void 0 ? void 0 : _e.email) || 'system'
+                            updatedBy: ((_f = req.user) === null || _f === void 0 ? void 0 : _f.email) || 'system'
                         }],
                     lastUpdated: new Date(),
-                    updatedBy: ((_f = req.user) === null || _f === void 0 ? void 0 : _f.email) || 'system'
+                    updatedBy: ((_g = req.user) === null || _g === void 0 ? void 0 : _g.email) || 'system'
                 };
                 // Upsert on (job_id, filename): preserves tracking, refreshes analysis
                 const row = {
@@ -343,7 +381,7 @@ const saveJobCandidates = async (req, res) => {
                     analysis,
                     tracking,
                     user_id: candidate.userId || userId,
-                    user_email: candidate.userEmail || ((_g = req.user) === null || _g === void 0 ? void 0 : _g.email) || "unknown@example.com",
+                    user_email: candidate.userEmail || ((_h = req.user) === null || _h === void 0 ? void 0 : _h.email) || "unknown@example.com",
                 };
                 const { error: upsertError } = await db_1.supabaseAdmin
                     .from('job_candidates')
@@ -355,7 +393,7 @@ const saveJobCandidates = async (req, res) => {
             catch (err) {
                 console.error(`Error processing candidate:`, err);
                 errors.push({
-                    filename: (_h = candidate === null || candidate === void 0 ? void 0 : candidate.filename) !== null && _h !== void 0 ? _h : 'unknown',
+                    filename: (_j = candidate === null || candidate === void 0 ? void 0 : candidate.filename) !== null && _j !== void 0 ? _j : 'unknown',
                     error: err instanceof Error ? err.message : String(err)
                 });
             }
@@ -378,7 +416,7 @@ const saveJobCandidates = async (req, res) => {
 exports.saveJobCandidates = saveJobCandidates;
 // Update candidate status
 const updateCandidateStatus = async (req, res) => {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f;
     try {
         const { id, candidateId } = req.params;
         const { status, ...additionalData } = req.body;
@@ -388,7 +426,7 @@ const updateCandidateStatus = async (req, res) => {
             return res.status(401).json({ message: 'Unauthorized' });
         }
         // Find job and candidate
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_b = req.workspace) === null || _b === void 0 ? void 0 : _b.id);
         if (!job) {
             return res.status(404).json({ message: 'Job not found' });
         }
@@ -413,16 +451,16 @@ const updateCandidateStatus = async (req, res) => {
         }
         const candidate = candidateRow;
         // Initialize tracking if it doesn't exist
-        const tracking = (_b = candidate.tracking) !== null && _b !== void 0 ? _b : {
+        const tracking = (_c = candidate.tracking) !== null && _c !== void 0 ? _c : {
             status: 'new',
             statusHistory: [],
             lastUpdated: new Date(),
-            updatedBy: ((_c = req.user) === null || _c === void 0 ? void 0 : _c.email) || 'system'
+            updatedBy: ((_d = req.user) === null || _d === void 0 ? void 0 : _d.email) || 'system'
         };
         // Update tracking info
         tracking.status = status;
         tracking.lastUpdated = new Date().toISOString();
-        tracking.updatedBy = ((_d = req.user) === null || _d === void 0 ? void 0 : _d.email) || 'system';
+        tracking.updatedBy = ((_e = req.user) === null || _e === void 0 ? void 0 : _e.email) || 'system';
         // Add status history entry
         if (!tracking.statusHistory) {
             tracking.statusHistory = [];
@@ -430,7 +468,7 @@ const updateCandidateStatus = async (req, res) => {
         tracking.statusHistory.push({
             status,
             timestamp: new Date(),
-            updatedBy: ((_e = req.user) === null || _e === void 0 ? void 0 : _e.email) || 'system'
+            updatedBy: ((_f = req.user) === null || _f === void 0 ? void 0 : _f.email) || 'system'
         });
         // Process additional data
         if (status === 'rate_confirmed' && additionalData.rateConfirmed) {
@@ -507,7 +545,7 @@ const getAllResumesForMatching = async (req, res) => {
 exports.getAllResumesForMatching = getAllResumesForMatching;
 // Assign recruiters to a job
 const assignRecruiters = async (req, res) => {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     try {
         const { id } = req.params;
         const { recruiterIds } = req.body;
@@ -517,13 +555,13 @@ const assignRecruiters = async (req, res) => {
             return res.status(401).json({ error: 'User not authenticated' });
         }
         // Find the job
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_c = req.workspace) === null || _c === void 0 ? void 0 : _c.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }
         // Check if user is admin or the creator of the job
         const isAdmin = userRole === 'admin';
-        const isCreator = ((_c = job.metadata) === null || _c === void 0 ? void 0 : _c.created_by_id) === userId;
+        const isCreator = ((_d = job.metadata) === null || _d === void 0 ? void 0 : _d.created_by_id) === userId;
         if (!isAdmin && !isCreator) {
             return res.status(403).json({ error: 'Not authorized to assign recruiters to this job' });
         }
@@ -554,14 +592,14 @@ exports.assignRecruiters = assignRecruiters;
 // Candidates only store the filename, so the actual file is resolved through
 // the Resume record with the same filename.
 const getCandidateFile = async (req, res) => {
-    var _a;
+    var _a, _b;
     try {
         const { id, filename } = req.params;
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
         if (!userId) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_b = req.workspace) === null || _b === void 0 ? void 0 : _b.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }
@@ -624,7 +662,7 @@ const analyzeMatches = async (req, res) => {
 exports.analyzeMatches = analyzeMatches;
 // Check for new resumes since last analysis
 const checkForNewResumes = async (req, res) => {
-    var _a;
+    var _a, _b;
     try {
         const { id } = req.params; // Job ID
         const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.uid;
@@ -632,7 +670,7 @@ const checkForNewResumes = async (req, res) => {
             return res.status(401).json({ error: 'User not authenticated' });
         }
         // Find the job to ensure it exists
-        const job = await findJobById(id);
+        const job = await findJobById(id, (_b = req.workspace) === null || _b === void 0 ? void 0 : _b.id);
         if (!job) {
             return res.status(404).json({ error: 'Job not found' });
         }

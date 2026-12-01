@@ -9,11 +9,12 @@ const scorecardController_1 = require("../controllers/scorecardController");
 const talentPoolController_1 = require("../controllers/talentPoolController");
 const communicationsController_1 = require("../controllers/communicationsController");
 const authMiddleware_1 = require("../middlewares/authMiddleware");
+const workspaceMiddleware_1 = require("../middlewares/workspaceMiddleware");
 const aiQuota_1 = require("../middlewares/aiQuota");
 const router = express_1.default.Router();
 // CORS is applied once at the server level (api/server.ts) — no per-router layer.
-// Apply authentication middleware to all routes
-router.use(authMiddleware_1.authenticate);
+// Apply authentication and workspace context to all routes
+router.use(authMiddleware_1.authenticate, workspaceMiddleware_1.requireWorkspace);
 // AI match analysis (Gemini runs server-side only) — per-user daily quota
 router.post('/match-analysis', aiQuota_1.aiDailyQuota, jobController_1.analyzeMatches);
 // Job routes - accessible by all authenticated users

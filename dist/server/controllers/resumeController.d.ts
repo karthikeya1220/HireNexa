@@ -1,13 +1,6 @@
-import { Request, Response } from 'express';
-interface AuthRequest extends Request {
-    user?: {
-        uid: string;
-        email: string;
-        name?: string;
-        role?: string;
-        [key: string]: unknown;
-    };
-}
+import { Response } from 'express';
+import type { WorkspaceRequest } from '../middlewares/workspaceMiddleware';
+type AuthRequest = WorkspaceRequest;
 export declare const analyzeAndUpload: (req: AuthRequest, res: Response) => Promise<Response<any, Record<string, any>>>;
 export declare const streamResumeToClient: (res: Response, resume: {
     user_id: string;

@@ -1,0 +1,13 @@
+import type { Response } from 'express';
+import type { AuthenticatedRequest } from '../middlewares/authMiddleware';
+import type { WorkspaceRequest } from '../middlewares/workspaceMiddleware';
+export declare const listMyWorkspaces: (req: AuthenticatedRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const createWorkspace: (req: AuthenticatedRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const switchActiveWorkspace: (req: AuthenticatedRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const getCurrentWorkspaceDetails: (req: WorkspaceRequest, res: Response) => Promise<void>;
+export declare const updateCurrentWorkspace: (req: WorkspaceRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const listWorkspaceMembers: (req: WorkspaceRequest, res: Response) => Promise<void>;
+export declare const inviteWorkspaceMember: (req: WorkspaceRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const acceptWorkspaceInvite: (req: AuthenticatedRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const removeWorkspaceMember: (req: WorkspaceRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const seedDemoWorkspaceData: (req: WorkspaceRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
