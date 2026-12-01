@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
@@ -44,7 +44,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
-import { INDIAN_SEED_OFFERS } from "@/lib/seed-data"
+import apiClient from "@/lib/api-client"
 
 interface JobOffer {
   id: string
@@ -64,17 +64,29 @@ interface JobOffer {
   signedAt?: string
 }
 
-const INITIAL_OFFERS: JobOffer[] = INDIAN_SEED_OFFERS as any
-
 export default function OffersPage() {
-  const { userProfile } = useAuth()
+  const { user, activeWorkspace } = useAuth()
   const router = useRouter()
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const isMobile = useMediaQuery("(max-width: 768px)")
 
-  const [offers, setOffers] = useState<JobOffer[]>(INITIAL_OFFERS)
+  const [offers, setOffers] = useState<JobOffer[]>([])
+  const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
+
+  useEffect(() => {
+    if (!user || !activeWorkspace) return
+    setIsLoading(true)
+    apiClient.offers
+      .list()
+      .then((res) => setOffers(Array.isArray(res) ? (res as JobOffer[]) : []))
+      .catch((err) => {
+        console.error("Failed to load offers:", err)
+        toast.error("Failed to load offers")
+      })
+      .finally(() => setIsLoading(false))
+  }, [user, activeWorkspace])
 
   // Create Offer Dialog
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -106,66 +118,71 @@ export default function OffersPage() {
     })
   }, [offers, searchQuery, statusFilter])
 
-  const handleCreateOffer = () => {
-    if (!newCandidateName || !newJobTitle) {
-      toast.error("Please fill in candidate name and job title")
+  const handleCreateOffer = async () => {
+    if (!newCandidateName || !newJobTitle || !newCandidateEmail) {
+      toast.error("Please fill in candidate name, email, and job title")
       return
     }
 
-    const createdOffer: JobOffer = {
-      id: `off-${Date.now()}`,
-      candidateName: newCandidateName,
-      candidateEmail: newCandidateEmail || "candidate@example.com",
-      jobTitle: newJobTitle,
-      department: "Engineering",
-      baseSalary: parseInt(newSalary) || 150000,
-      signingBonus: parseInt(newBonus) || 0,
-      equityShares: newEquity,
-      targetStartDate: newStartDate,
-      reportingManager: newManager,
-      status: "pending_approval",
-      approvedByHiringManager: true,
-      approvedByFinance: false,
+    try {
+      const createdOffer = (await apiClient.offers.create({
+        candidateName: newCandidateName,
+        candidateEmail: newCandidateEmail,
+        jobTitle: newJobTitle,
+        department: "Engineering",
+        baseSalary: parseInt(newSalary) || 150000,
+        signingBonus: parseInt(newBonus) || 0,
+        equityShares: newEquity,
+        targetStartDate: newStartDate,
+        reportingManager: newManager,
+      })) as JobOffer
+
+      setOffers((prev) => [createdOffer, ...prev])
+      toast.success(`Draft offer created for ${newCandidateName}`)
+      setIsCreateModalOpen(false)
+      setNewCandidateName("")
+      setNewCandidateEmail("")
+      setNewJobTitle("")
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to create offer")
     }
-
-    setOffers((prev) => [createdOffer, ...prev])
-    toast.success(`Draft offer created for ${newCandidateName}`)
-    setIsCreateModalOpen(false)
-    setNewCandidateName("")
-    setNewJobTitle("")
   }
 
-  const handleApproveFinance = (id: string) => {
-    setOffers((prev) =>
-      prev.map((o) =>
-        o.id === id ? { ...o, approvedByFinance: true, status: "approved" } : o
-      )
-    )
-    toast.success("Finance sign-off approved! Offer is ready for candidate delivery.")
+  const handleApproveFinance = async (id: string) => {
+    try {
+      const updated = (await apiClient.offers.update(id, {
+        approvedByHiringManager: true,
+        approvedByFinance: true,
+      })) as JobOffer
+      setOffers((prev) => prev.map((o) => (o.id === id ? updated : o)))
+      toast.success("Finance sign-off approved! Offer is ready for candidate delivery.")
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to approve offer")
+    }
   }
 
-  const handleSendToCandidate = (id: string, candidateName: string) => {
-    setOffers((prev) =>
-      prev.map((o) =>
-        o.id === id
-          ? { ...o, status: "sent", sentAt: "Just now" }
-          : o
-      )
-    )
-    toast.success(`Formal offer letter emailed to ${candidateName}`)
+  const handleSendToCandidate = async (id: string, candidateName: string) => {
+    try {
+      const updated = (await apiClient.offers.send(id)) as JobOffer
+      setOffers((prev) => prev.map((o) => (o.id === id ? updated : o)))
+      toast.success(`Formal offer letter emailed to ${candidateName}`)
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to send offer")
+    }
   }
 
-  const handleSimulateCandidateSign = (id: string, candidateName: string) => {
-    setOffers((prev) =>
-      prev.map((o) =>
-        o.id === id
-          ? { ...o, status: "signed", signedAt: "Just now" }
-          : o
-      )
-    )
-    toast.success(`Candidate ${candidateName} has accepted & executed the offer! 🎉`)
-    if (selectedOfferForPreview?.id === id) {
-      setSelectedOfferForPreview(null)
+  const handleSimulateCandidateSign = async (id: string, candidateName: string) => {
+    try {
+      const updated = (await apiClient.offers.update(id, {
+        status: "signed",
+      })) as JobOffer
+      setOffers((prev) => prev.map((o) => (o.id === id ? updated : o)))
+      toast.success(`Candidate ${candidateName} offer marked as signed!`)
+      if (selectedOfferForPreview?.id === id) {
+        setSelectedOfferForPreview(null)
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update offer status")
     }
   }
 

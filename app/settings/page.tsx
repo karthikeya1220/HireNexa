@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Building,
   Users,
@@ -40,6 +40,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
+import apiClient from "@/lib/api-client"
 
 interface TeamMember {
   id: string
@@ -86,20 +87,20 @@ const INITIAL_TEAM: TeamMember[] = [
 ]
 
 export default function SettingsPage() {
-  const { userProfile } = useAuth()
+  const { user, activeWorkspace, refreshWorkspaces } = useAuth()
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const isMobile = useMediaQuery("(max-width: 768px)")
 
   const [activeTab, setActiveTab] = useState("workspace")
 
   // Workspace Profile State
-  const [companyName, setCompanyName] = useState("Kalyan Tech Labs (Bengaluru)")
-  const [workspaceSlug, setWorkspaceSlug] = useState("kalyan-labs")
-  const [companyDomain, setCompanyDomain] = useState("kalyantech.in")
-  const [companySize, setCompanySize] = useState("50-250")
+  const [companyName, setCompanyName] = useState("")
+  const [workspaceSlug, setWorkspaceSlug] = useState("")
+  const [companyDomain, setCompanyDomain] = useState("")
+  const [companySize, setCompanySize] = useState("10-50")
 
   // Team & RBAC State
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>(INITIAL_TEAM)
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
   const [inviteEmail, setInviteEmail] = useState("")
   const [inviteName, setInviteName] = useState("")
@@ -107,46 +108,112 @@ export default function SettingsPage() {
   const [inviteDept, setInviteDept] = useState("Engineering")
 
   // Subscription State
-  const [currentPlan, setCurrentPlan] = useState<"starter" | "growth" | "enterprise">("growth")
+  const [currentPlan, setCurrentPlan] = useState<"starter" | "growth" | "enterprise">("starter")
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annually">("annually")
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
   const [selectedPlanForUpgrade, setSelectedPlanForUpgrade] = useState<string>("enterprise")
 
-  const handleSaveWorkspace = () => {
-    toast.success("Workspace profile saved successfully")
+  useEffect(() => {
+    if (!user || !activeWorkspace) return
+    apiClient.workspaces
+      .getCurrent()
+      .then((ws: any) => {
+        setCompanyName(ws.name || "")
+        setWorkspaceSlug(ws.slug || "")
+        setCompanyDomain(ws.domain || "")
+        setCompanySize(ws.company_size || "10-50")
+        if (ws.plan) setCurrentPlan(ws.plan)
+      })
+      .catch((err) => console.error("Failed to load workspace:", err))
+
+    apiClient.workspaces
+      .getMembers()
+      .then((res: any) => {
+        if (Array.isArray(res?.members)) {
+          setTeamMembers(
+            res.members.map((m: any) => ({
+              id: m.id,
+              name: m.name,
+              email: m.email,
+              role: m.role === "owner" ? "admin" : m.role,
+              department: m.department || "General",
+              addedAt: m.addedAt ? new Date(m.addedAt).toLocaleDateString() : "Active",
+            }))
+          )
+        }
+      })
+      .catch((err) => console.error("Failed to load members:", err))
+  }, [user, activeWorkspace])
+
+  const handleSaveWorkspace = async () => {
+    try {
+      await apiClient.workspaces.updateCurrent({
+        name: companyName,
+        slug: workspaceSlug,
+        domain: companyDomain,
+        company_size: companySize,
+      })
+      await refreshWorkspaces()
+      toast.success("Workspace profile saved successfully")
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save workspace profile")
+    }
   }
 
-  const handleInviteMember = () => {
+  const handleInviteMember = async () => {
     if (!inviteEmail || !inviteName) {
       toast.error("Please provide both name and email")
       return
     }
 
-    const newMember: TeamMember = {
-      id: `tm-${Date.now()}`,
-      name: inviteName,
-      email: inviteEmail,
-      role: inviteRole,
-      department: inviteDept,
-      addedAt: "Just now",
+    try {
+      await apiClient.workspaces.inviteMember({
+        email: inviteEmail,
+        name: inviteName,
+        role: inviteRole,
+        department: inviteDept,
+      })
+      toast.success(`Invitation email sent to ${inviteEmail}`)
+      setIsInviteModalOpen(false)
+      setInviteEmail("")
+      setInviteName("")
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to send invitation")
     }
-
-    setTeamMembers((prev) => [...prev, newMember])
-    toast.success(`Invitation dispatched to ${inviteEmail}`)
-    setIsInviteModalOpen(false)
-    setInviteEmail("")
-    setInviteName("")
   }
 
-  const handleRemoveMember = (id: string, name: string) => {
-    setTeamMembers((prev) => prev.filter((m) => m.id !== id))
-    toast.info(`${name} has been removed from workspace`)
+  const handleRemoveMember = async (id: string, name: string) => {
+    try {
+      await apiClient.workspaces.removeMember(id)
+      setTeamMembers((prev) => prev.filter((m) => m.id !== id))
+      toast.info(`${name} has been removed from workspace`)
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to remove member")
+    }
   }
 
-  const handlePlanChange = (plan: "starter" | "growth" | "enterprise") => {
-    setCurrentPlan(plan)
-    setIsUpgradeModalOpen(false)
-    toast.success(`Workspace subscription changed to ${plan.toUpperCase()} Plan`)
+  const handlePlanChange = async (plan: "starter" | "growth" | "enterprise") => {
+    if (plan === "starter") {
+      try {
+        const res = (await apiClient.billing.createPortal()) as { url?: string }
+        if (res?.url) window.location.href = res.url
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to open billing portal")
+      }
+      return
+    }
+    try {
+      const res = (await apiClient.billing.createCheckout(plan, billingCycle)) as { url?: string }
+      if (res?.url) {
+        window.location.href = res.url
+      } else {
+        setCurrentPlan(plan)
+        setIsUpgradeModalOpen(false)
+        toast.success(`Workspace subscription updated to ${plan.toUpperCase()} Plan`)
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Billing checkout unavailable")
+    }
   }
 
   return (

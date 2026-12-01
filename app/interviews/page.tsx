@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
@@ -44,7 +44,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
-import { INDIAN_SEED_INTERVIEWS } from "@/lib/seed-data"
+import apiClient from "@/lib/api-client"
 
 interface InterviewSession {
   id: string
@@ -65,18 +65,30 @@ interface InterviewSession {
   recruiterNotes?: string
 }
 
-const INITIAL_INTERVIEWS: InterviewSession[] = INDIAN_SEED_INTERVIEWS as any
-
 export default function InterviewsPage() {
-  const { userProfile } = useAuth()
+  const { user, activeWorkspace } = useAuth()
   const router = useRouter()
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const isMobile = useMediaQuery("(max-width: 768px)")
 
-  const [interviews, setInterviews] = useState<InterviewSession[]>(INITIAL_INTERVIEWS)
+  const [interviews, setInterviews] = useState<InterviewSession[]>([])
+  const [isLoading, setIsLoading] = useState(true)
   const [interviewerMode, setInterviewerMode] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState<"all" | "today" | "needs_scorecard">("all")
+
+  useEffect(() => {
+    if (!user || !activeWorkspace) return
+    setIsLoading(true)
+    apiClient.interviews
+      .list()
+      .then((res) => setInterviews(Array.isArray(res) ? (res as InterviewSession[]) : []))
+      .catch((err) => {
+        console.error("Failed to load interviews:", err)
+        toast.error("Failed to load interviews")
+      })
+      .finally(() => setIsLoading(false))
+  }, [user, activeWorkspace])
 
   // Booking Link State
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false)
@@ -116,20 +128,29 @@ export default function InterviewsPage() {
     return interviews.filter((i) => i.status === "needs_scorecard").length
   }, [interviews])
 
-  const handleScorecardSubmit = () => {
+  const handleScorecardSubmit = async () => {
     if (!selectedInterviewForScorecard) return
 
-    setInterviews((prev) =>
-      prev.map((item) =>
-        item.id === selectedInterviewForScorecard.id
-          ? { ...item, status: "completed", scorecardSubmitted: true }
-          : item
-      )
-    )
+    try {
+      await apiClient.interviews.submitScorecard(selectedInterviewForScorecard.id, {
+        scores: scoreValues,
+        notes: scoreNotes,
+      })
 
-    toast.success(`Scorecard submitted for ${selectedInterviewForScorecard.candidateName}`)
-    setSelectedInterviewForScorecard(null)
-    setScoreNotes("")
+      setInterviews((prev) =>
+        prev.map((item) =>
+          item.id === selectedInterviewForScorecard.id
+            ? { ...item, status: "completed", scorecardSubmitted: true }
+            : item
+        )
+      )
+
+      toast.success(`Scorecard submitted for ${selectedInterviewForScorecard.candidateName}`)
+      setSelectedInterviewForScorecard(null)
+      setScoreNotes("")
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to submit scorecard")
+    }
   }
 
   const handleCopyBookingLink = () => {
