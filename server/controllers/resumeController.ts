@@ -5,21 +5,14 @@ import { supabaseAdmin, isUuid, httpStatusForDbError } from '../db';
 import { type ResumeRow, toResume } from '../models/Resume';
 import { v4 as uuidv4 } from 'uuid';
 import { analyzeResumeBuffer, type ResumeAnalysis } from '../utils/gemini';
+import type { WorkspaceRequest } from '../middlewares/workspaceMiddleware';
 
 // Supabase Storage bucket holding resume files (server-side only — the
 // browser never talks to storage directly; every access flows through this API).
 const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'resumes';
 
 // Define interface for request with user
-interface AuthRequest extends Request {
-  user?: {
-    uid: string;
-    email: string;
-    name?: string;
-    role?: string;
-    [key: string]: unknown;
-  };
-}
+type AuthRequest = WorkspaceRequest;
 
 // Ensure a users row exists (best-effort, same tolerance as before).
 const ensureUserRecord = async (uid: string, email: string): Promise<void> => {
@@ -131,6 +124,7 @@ export const analyzeAndUpload = async (req: AuthRequest, res: Response) => {
     const { data: savedRow, error: saveError } = await supabaseAdmin
       .from('resumes')
       .insert({
+        workspace_id: req.workspace?.id ?? null,
         user_id: userId,
         filename: uniqueFilename,
         filelink,
@@ -295,6 +289,7 @@ export const saveResume = async (req: AuthRequest, res: Response) => {
     const { data: newResume, error: createError } = await supabaseAdmin
       .from('resumes')
       .insert({
+        workspace_id: req.workspace?.id ?? null,
         user_id: userIdentifier,
         filename,
         filelink,
@@ -329,11 +324,15 @@ export const getUserResumes = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    const { data: resumes, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from('resumes')
-      .select('*')
-      .eq('user_id', userIdentifier)
-      .order('uploaded_at', { ascending: false });
+      .select('*');
+    if (req.workspace?.id) {
+      query = query.eq('workspace_id', req.workspace.id);
+    } else {
+      query = query.eq('user_id', userIdentifier);
+    }
+    const { data: resumes, error } = await query.order('uploaded_at', { ascending: false });
     if (error) throw error;
 
     return res.status(200).json((resumes ?? []).map((row) => toResume(row as ResumeRow)));

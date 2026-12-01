@@ -28,14 +28,15 @@ import {
   sendCandidateEmail
 } from '../controllers/communicationsController';
 import { authenticate, isAdmin } from '../middlewares/authMiddleware';
+import { requireWorkspace } from '../middlewares/workspaceMiddleware';
 import { aiDailyQuota } from '../middlewares/aiQuota';
 
 const router = express.Router();
 
 // CORS is applied once at the server level (api/server.ts) — no per-router layer.
 
-// Apply authentication middleware to all routes
-router.use(authenticate);
+// Apply authentication and workspace context to all routes
+router.use(authenticate, requireWorkspace);
 
 // AI match analysis (Gemini runs server-side only) — per-user daily quota
 router.post('/match-analysis', aiDailyQuota, analyzeMatches);

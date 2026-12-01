@@ -10,19 +10,14 @@ import {
   toCandidate,
 } from '../models/JobCandidate';
 import { AuthenticatedRequest } from '../middlewares/authMiddleware';
+import type { WorkspaceRequest } from '../middlewares/workspaceMiddleware';
+import { getPlanLimits } from '../utils/plan-limits';
+import { recordAuditLog } from '../utils/audit';
 import { canModifyResource, isAdminUser } from '../utils/auth-helpers';
 import { analyzeBatchMatches } from '../utils/gemini';
 import { streamResumeToClient } from './resumeController';
 
-interface AuthRequest extends Request {
-  user?: {
-    uid: string;
-    email: string;
-    name?: string;
-    role?: string;
-    [key: string]: unknown;
-  };
-}
+type AuthRequest = WorkspaceRequest;
 
 // Allowed candidate pipeline statuses (mirrors the frontend CandidateStatus
 // union plus the board's 'matched'/'new' placeholders).
@@ -53,44 +48,43 @@ const pickJobFields = (body: Record<string, unknown> | undefined): Record<string
 // user could read/overwrite any job's pipeline).
 const canAccessJob = (
   req: AuthRequest,
-  job: Pick<IJob, 'metadata' | 'assigned_recruiters'> | null | undefined
+  job: (Pick<IJob, 'metadata' | 'assigned_recruiters'> & { workspace_id?: string | null }) | null | undefined
 ): boolean => {
+  if (req.workspace && job?.workspace_id) {
+    return job.workspace_id === req.workspace.id;
+  }
   if (isAdminUser(req.user?.role)) return true;
   if (job?.metadata?.created_by_id && job.metadata.created_by_id === req.user?.uid) return true;
   const uid = req.user?.uid;
   return !!uid && Array.isArray(job?.assigned_recruiters) && job.assigned_recruiters.includes(uid);
 };
 
-// Fetch one job by id (returns null for missing or malformed ids — Postgres
-// rejects non-uuid params before they hit the table).
-const findJobById = async (id: string): Promise<IJob | null> => {
+// Fetch one job by id (scoped to workspace when provided).
+const findJobById = async (id: string, workspaceId?: string): Promise<(IJob & { workspace_id?: string | null }) | null> => {
   if (!isUuid(id)) return null;
-  const { data, error } = await supabaseAdmin.from('jobs').select('*').eq('id', id).maybeSingle();
+  let q = supabaseAdmin.from('jobs').select('*').eq('id', id);
+  if (workspaceId) q = q.eq('workspace_id', workspaceId);
+  const { data, error } = await q.maybeSingle();
   if (error) throw error;
-  return data ? toJob(data as JobRow) : null;
+  if (!data) return null;
+  return { ...toJob(data as JobRow), workspace_id: (data as JobRow & { workspace_id?: string | null }).workspace_id };
 };
 
 // Get all jobs
 export const getAllJobs = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?.uid;
+    const workspaceId = req.workspace?.id;
 
-    if (!userId) {
-      return res.status(401).json({ error: 'User not authenticated' });
+    if (!userId || !workspaceId) {
+      return res.status(401).json({ error: 'Workspace authentication required' });
     }
 
     // Get query parameters — must be a plain string.
     const rawStatus = req.query.status;
     const status = typeof rawStatus === 'string' ? rawStatus : undefined;
 
-    // Admins see every job; everyone else only sees jobs they created or
-    // were assigned to (same boundary as candidate access).
-    let query = supabaseAdmin.from('jobs').select('*');
-    if (!isAdminUser(req.user?.role)) {
-      query = query.or(
-        `metadata->>created_by_id.eq.${userId},assigned_recruiters.cs.{${userId}}`
-      );
-    }
+    let query = supabaseAdmin.from('jobs').select('*').eq('workspace_id', workspaceId);
     if (status && status !== 'all') {
       query = query.eq('status', status);
     }
@@ -115,7 +109,7 @@ export const getJobById = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
 
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
@@ -133,14 +127,32 @@ export const createJob = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?.uid;
     const userEmail = req.user?.email;
+    const workspaceId = req.workspace?.id;
 
-    if (!userId) {
-      return res.status(401).json({ error: 'User not authenticated' });
+    if (!userId || !workspaceId) {
+      return res.status(401).json({ error: 'Workspace authentication required' });
+    }
+
+    // Enforce plan active-job limit
+    const limits = getPlanLimits(req.workspace?.plan);
+    if (limits.activeJobs > 0) {
+      const { count } = await supabaseAdmin
+        .from('jobs')
+        .select('id', { count: 'exact', head: true })
+        .eq('workspace_id', workspaceId)
+        .eq('status', 'active');
+      if ((count ?? 0) >= limits.activeJobs) {
+        return res.status(402).json({
+          error: `Active job limit (${limits.activeJobs}) reached on the ${limits.label} plan. Upgrade to post more jobs.`,
+          code: 'PLAN_LIMIT_REACHED',
+        });
+      }
     }
 
     // Create new job with metadata — never let the client set identity fields
     const jobData = {
       ...pickJobFields(req.body),
+      workspace_id: workspaceId,
       metadata: {
         created_by: userEmail,
         created_by_id: userId,
@@ -154,6 +166,16 @@ export const createJob = async (req: AuthRequest, res: Response) => {
       .select('*')
       .single();
     if (error) throw error;
+
+    await recordAuditLog({
+      workspaceId,
+      actorId: userId,
+      actorEmail: userEmail,
+      action: 'job.created',
+      targetType: 'job',
+      targetId: job.id,
+      metadata: { title: job.title },
+    });
 
     res.status(201).json(toJob(job as JobRow));
   } catch (error) {
@@ -177,14 +199,19 @@ export const updateJob = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
 
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
     }
 
-    // Check if user can modify this job
-    const isAuthorized = isAdminUser(userRole) || canModifyResource(userId, job.metadata?.created_by_id);
+    // Check if user can modify this job (workspace owner/admin/recruiter or creator)
+    const wsRole = req.workspace?.role;
+    const isAuthorized =
+      wsRole === 'owner' ||
+      wsRole === 'admin' ||
+      wsRole === 'recruiter' ||
+      canModifyResource(userId, job.metadata?.created_by_id);
 
     if (!isAuthorized) {
       return res.status(403).json({ error: 'Not authorized to update this job' });
@@ -232,14 +259,18 @@ export const deleteJob = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
 
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
     }
 
-    // Check if user can delete this job
-    const isAuthorized = isAdminUser(userRole) || canModifyResource(userId, job.metadata?.created_by_id);
+    // Check if user can delete this job (workspace owner/admin or creator)
+    const wsRole = req.workspace?.role;
+    const isAuthorized =
+      wsRole === 'owner' ||
+      wsRole === 'admin' ||
+      canModifyResource(userId, job.metadata?.created_by_id);
 
     if (!isAuthorized) {
       return res.status(403).json({ error: 'Not authorized to delete this job' });
@@ -266,7 +297,7 @@ export const getJobCandidates = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
 
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
@@ -309,7 +340,7 @@ export const saveJobCandidates = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
 
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
@@ -430,7 +461,7 @@ export const saveJobCandidates = async (req: AuthRequest, res: Response) => {
 };
 
 // Update candidate status
-export const updateCandidateStatus = async (req: AuthenticatedRequest, res: Response) => {
+export const updateCandidateStatus = async (req: AuthRequest, res: Response) => {
   try {
     const { id, candidateId } = req.params;
     const { status, ...additionalData } = req.body;
@@ -442,7 +473,7 @@ export const updateCandidateStatus = async (req: AuthenticatedRequest, res: Resp
     }
 
     // Find job and candidate
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
     if (!job) {
       return res.status(404).json({ message: 'Job not found' });
     }
@@ -587,7 +618,7 @@ export const assignRecruiters = async (req: AuthRequest, res: Response) => {
     }
 
     // Find the job
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
 
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
@@ -634,7 +665,7 @@ export const getCandidateFile = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
     }
@@ -706,7 +737,7 @@ export const checkForNewResumes = async (req: AuthRequest, res: Response) => {
     }
 
     // Find the job to ensure it exists
-    const job = await findJobById(id);
+    const job = await findJobById(id, req.workspace?.id);
 
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
