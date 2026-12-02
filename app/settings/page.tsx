@@ -107,11 +107,14 @@ export default function SettingsPage() {
   const [inviteRole, setInviteRole] = useState<TeamMember["role"]>("recruiter")
   const [inviteDept, setInviteDept] = useState("Engineering")
 
-  // Subscription State
+  // Subscription & Usage State
   const [currentPlan, setCurrentPlan] = useState<"starter" | "growth" | "enterprise">("starter")
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annually">("annually")
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
   const [selectedPlanForUpgrade, setSelectedPlanForUpgrade] = useState<string>("enterprise")
+  const [usage, setUsage] = useState({ activeJobs: 0, seats: 1, aiCreditsUsed: 0 })
+  const [limits, setLimits] = useState({ seats: 1, activeJobs: 2, aiCreditsPerMonth: 50 })
+  const [auditLogs, setAuditLogs] = useState<Array<{ id: string; actor_email?: string; action: string; target_type: string; created_at: string }>>([])
 
   useEffect(() => {
     if (!user || !activeWorkspace) return
@@ -123,8 +126,17 @@ export default function SettingsPage() {
         setCompanyDomain(ws.domain || "")
         setCompanySize(ws.company_size || "10-50")
         if (ws.plan) setCurrentPlan(ws.plan)
+        if (ws.usage) setUsage(ws.usage)
+        if (ws.limits) setLimits(ws.limits)
       })
       .catch((err) => console.error("Failed to load workspace:", err))
+
+    apiClient.workspaces
+      .getAuditLogs()
+      .then((logs) => {
+        if (Array.isArray(logs)) setAuditLogs(logs as any)
+      })
+      .catch(() => {})
 
     apiClient.workspaces
       .getMembers()
@@ -232,7 +244,7 @@ export default function SettingsPage() {
           />
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-8 space-y-6">
-            <TabsList className="grid grid-cols-3 w-full sm:w-[460px]">
+            <TabsList className="grid grid-cols-4 w-full sm:w-[560px]">
               <TabsTrigger value="workspace" className="gap-2 text-xs">
                 <Building size={14} /> Organization
               </TabsTrigger>
@@ -241,6 +253,9 @@ export default function SettingsPage() {
               </TabsTrigger>
               <TabsTrigger value="billing" className="gap-2 text-xs">
                 <CreditCard size={14} /> Plans & Usage
+              </TabsTrigger>
+              <TabsTrigger value="audit" className="gap-2 text-xs">
+                <Shield size={14} /> Audit Log
               </TabsTrigger>
             </TabsList>
 
@@ -475,21 +490,24 @@ export default function SettingsPage() {
                       <div className="flex justify-between text-xs">
                         <span className="text-muted-foreground">Active Job Slots</span>
                         <span className="font-semibold">
-                          {currentPlan === "starter" ? "3 / 3" : "4 / Unlimited"}
+                          {usage.activeJobs} / {limits.activeJobs < 0 ? "Unlimited" : limits.activeJobs}
                         </span>
                       </div>
-                      <Progress value={currentPlan === "starter" ? 100 : 35} className="h-1.5" />
+                      <Progress
+                        value={limits.activeJobs < 0 ? 25 : Math.min(100, (usage.activeJobs / Math.max(1, limits.activeJobs)) * 100)}
+                        className="h-1.5"
+                      />
                     </div>
 
                     <div className="rounded-lg border border-border/60 p-3.5 space-y-2">
                       <div className="flex justify-between text-xs">
-                        <span className="text-muted-foreground">Monthly AI Resume Parses</span>
+                        <span className="text-muted-foreground">Monthly AI Analyses</span>
                         <span className="font-semibold">
-                          {currentPlan === "starter" ? "198 / 250" : "420 / 2,500"}
+                          {usage.aiCreditsUsed} / {limits.aiCreditsPerMonth.toLocaleString()}
                         </span>
                       </div>
                       <Progress
-                        value={currentPlan === "starter" ? 79 : 17}
+                        value={Math.min(100, (usage.aiCreditsUsed / Math.max(1, limits.aiCreditsPerMonth)) * 100)}
                         className="h-1.5"
                       />
                     </div>
@@ -498,10 +516,13 @@ export default function SettingsPage() {
                       <div className="flex justify-between text-xs">
                         <span className="text-muted-foreground">Team Member Seats</span>
                         <span className="font-semibold">
-                          {teamMembers.length} / {currentPlan === "enterprise" ? "Unlimited" : "15"}
+                          {usage.seats} / {limits.seats < 0 ? "Unlimited" : limits.seats}
                         </span>
                       </div>
-                      <Progress value={(teamMembers.length / 15) * 100} className="h-1.5" />
+                      <Progress
+                        value={limits.seats < 0 ? 25 : Math.min(100, (usage.seats / Math.max(1, limits.seats)) * 100)}
+                        className="h-1.5"
+                      />
                     </div>
                   </div>
                 </CardContent>
@@ -601,6 +622,40 @@ export default function SettingsPage() {
                   </CardFooter>
                 </Card>
               </div>
+            </TabsContent>
+
+            {/* TAB 4: AUDIT LOG */}
+            <TabsContent value="audit" className="space-y-4">
+              <Card className="border border-border/80">
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold">Workspace Audit Log</CardTitle>
+                  <CardDescription className="text-xs">
+                    Recent security, billing, offer, and team changes across your workspace.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {auditLogs.length === 0 ? (
+                    <p className="text-xs text-muted-foreground py-6 text-center">No audit events recorded yet.</p>
+                  ) : (
+                    <div className="divide-y divide-border/60 text-xs">
+                      {auditLogs.map((log) => (
+                        <div key={log.id} className="py-2.5 flex items-center justify-between gap-4">
+                          <div>
+                            <span className="font-medium text-foreground">{log.action}</span>
+                            <span className="text-muted-foreground"> · {log.target_type}</span>
+                            {log.actor_email && (
+                              <span className="text-muted-foreground"> by {log.actor_email}</span>
+                            )}
+                          </div>
+                          <span className="text-muted-foreground shrink-0">
+                            {new Date(log.created_at).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
 

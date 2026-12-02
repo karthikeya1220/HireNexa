@@ -72,17 +72,33 @@ export default function InterviewsPage() {
   const isMobile = useMediaQuery("(max-width: 768px)")
 
   const [interviews, setInterviews] = useState<InterviewSession[]>([])
+  const [jobsList, setJobsList] = useState<Array<{ _id: string; title: string }>>([])
   const [isLoading, setIsLoading] = useState(true)
   const [interviewerMode, setInterviewerMode] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState<"all" | "today" | "needs_scorecard">("all")
 
+  // Schedule Interview Modal State
+  const [isScheduleOpen, setIsScheduleOpen] = useState(false)
+  const [schedJobId, setSchedJobId] = useState("")
+  const [schedCandidateName, setSchedCandidateName] = useState("")
+  const [schedCandidateEmail, setSchedCandidateEmail] = useState("")
+  const [schedStage, setSchedStage] = useState<InterviewSession["stage"]>("Technical Deep-Dive")
+  const [schedDate, setSchedDate] = useState("")
+  const [schedMeetingUrl, setSchedMeetingUrl] = useState("")
+  const [schedSendEmail, setSchedSendEmail] = useState(true)
+  const [isScheduling, setIsScheduling] = useState(false)
+
   useEffect(() => {
     if (!user || !activeWorkspace) return
     setIsLoading(true)
-    apiClient.interviews
-      .list()
-      .then((res) => setInterviews(Array.isArray(res) ? (res as InterviewSession[]) : []))
+    Promise.all([apiClient.interviews.list(), apiClient.jobs.getAll()])
+      .then(([intRes, jobsRes]) => {
+        setInterviews(Array.isArray(intRes) ? (intRes as InterviewSession[]) : [])
+        const jobs = Array.isArray(jobsRes) ? (jobsRes as Array<{ _id: string; title: string }>) : []
+        setJobsList(jobs)
+        if (jobs[0]?._id) setSchedJobId(jobs[0]._id)
+      })
       .catch((err) => {
         console.error("Failed to load interviews:", err)
         toast.error("Failed to load interviews")
@@ -158,6 +174,37 @@ export default function InterviewsPage() {
     toast.success("Self-serve booking link copied to clipboard!")
   }
 
+  const handleScheduleInterview = async () => {
+    if (!schedJobId || !schedCandidateName.trim() || !schedCandidateEmail.trim() || !schedDate) {
+      toast.error("Please fill in job, candidate name, email, and date/time")
+      return
+    }
+    setIsScheduling(true)
+    try {
+      const created = (await apiClient.interviews.create({
+        jobId: schedJobId,
+        candidateName: schedCandidateName.trim(),
+        candidateEmail: schedCandidateEmail.trim(),
+        stage: schedStage,
+        scheduledFor: new Date(schedDate).toISOString(),
+        durationMinutes: 45,
+        meetingUrl: schedMeetingUrl.trim() || undefined,
+        sendInviteEmail: schedSendEmail,
+      })) as InterviewSession
+
+      setInterviews((prev) => [created, ...prev])
+      toast.success(`Interview scheduled with ${schedCandidateName}`)
+      setIsScheduleOpen(false)
+      setSchedCandidateName("")
+      setSchedCandidateEmail("")
+      setSchedMeetingUrl("")
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to schedule interview")
+    } finally {
+      setIsScheduling(false)
+    }
+  }
+
   return (
     <div className="flex min-h-screen bg-background">
       <DashboardSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
@@ -200,6 +247,15 @@ export default function InterviewsPage() {
               >
                 <LinkIcon size={14} />
                 Booking Link
+              </Button>
+
+              <Button
+                size="sm"
+                className="gap-2 text-xs"
+                onClick={() => setIsScheduleOpen(true)}
+              >
+                <Plus size={14} />
+                Schedule Interview
               </Button>
             </div>
           </DashboardHeader>
@@ -550,6 +606,109 @@ export default function InterviewsPage() {
               </DialogContent>
             </Dialog>
           )}
+
+          {/* Schedule Interview Modal */}
+          <Dialog open={isScheduleOpen} onOpenChange={setIsScheduleOpen}>
+            <DialogContent className="sm:max-w-[460px]">
+              <DialogHeader>
+                <DialogTitle>Schedule Interview</DialogTitle>
+                <DialogDescription className="text-xs">
+                  Book a panel round and optionally email the calendar link to the candidate.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3 py-2 text-xs">
+                <div>
+                  <label className="font-medium block mb-1">Job Opening</label>
+                  <select
+                    value={schedJobId}
+                    onChange={(e) => setSchedJobId(e.target.value)}
+                    className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
+                  >
+                    {jobsList.length === 0 ? (
+                      <option value="">No active jobs — create a job first</option>
+                    ) : (
+                      jobsList.map((j) => (
+                        <option key={j._id} value={j._id}>
+                          {j.title}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-medium block mb-1">Candidate Name</label>
+                    <Input
+                      value={schedCandidateName}
+                      onChange={(e) => setSchedCandidateName(e.target.value)}
+                      placeholder="Aarav Sharma"
+                      className="text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-medium block mb-1">Candidate Email</label>
+                    <Input
+                      type="email"
+                      value={schedCandidateEmail}
+                      onChange={(e) => setSchedCandidateEmail(e.target.value)}
+                      placeholder="aarav@example.com"
+                      className="text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-medium block mb-1">Stage</label>
+                    <select
+                      value={schedStage}
+                      onChange={(e) => setSchedStage(e.target.value as InterviewSession["stage"])}
+                      className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
+                    >
+                      <option value="Screening Call">Screening Call</option>
+                      <option value="Technical Deep-Dive">Technical Deep-Dive</option>
+                      <option value="System Architecture">System Architecture</option>
+                      <option value="Behavioral & Culture">Behavioral &amp; Culture</option>
+                      <option value="Final Debrief">Final Debrief</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="font-medium block mb-1">Date &amp; Time</label>
+                    <Input
+                      type="datetime-local"
+                      value={schedDate}
+                      onChange={(e) => setSchedDate(e.target.value)}
+                      className="text-xs"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="font-medium block mb-1">Meeting Link (optional)</label>
+                  <Input
+                    value={schedMeetingUrl}
+                    onChange={(e) => setSchedMeetingUrl(e.target.value)}
+                    placeholder="https://meet.google.com/..."
+                    className="text-xs"
+                  />
+                </div>
+                <label className="flex items-center gap-2 pt-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={schedSendEmail}
+                    onChange={(e) => setSchedSendEmail(e.target.checked)}
+                  />
+                  <span>Send confirmation email to candidate</span>
+                </label>
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" size="sm" onClick={() => setIsScheduleOpen(false)}>
+                  Cancel
+                </Button>
+                <Button size="sm" onClick={handleScheduleInterview} disabled={isScheduling || jobsList.length === 0}>
+                  {isScheduling ? "Scheduling..." : "Confirm Interview"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </DashboardShell>
       </main>
     </div>

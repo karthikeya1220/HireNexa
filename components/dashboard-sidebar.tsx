@@ -22,8 +22,11 @@ import {
   LayoutDashboard,
   Calendar,
   FileCheck2,
+  Building2,
+  ExternalLink,
 } from "lucide-react"
 import { useMobile } from "@/hooks/use-mobile"
+import { useRouter } from "next/navigation"
 
 interface DashboardSidebarProps {
   isOpen: boolean
@@ -40,7 +43,8 @@ interface NavItem {
 export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
   // AuthProvider already loads the profile + admin flag from the API — no
   // separate Firestore read needed here.
-  const { user, isAdmin, userProfile: profile } = useAuth()
+  const { user, isAdmin, userProfile: profile, workspaces, activeWorkspace, switchWorkspace } = useAuth()
+  const router = useRouter()
   const isMobile = useMobile()
   const pathname = usePathname()
   const [activeItem, setActiveItem] = useState("")
@@ -196,6 +200,42 @@ export function DashboardSidebar({ isOpen, setIsOpen }: DashboardSidebarProps) {
 
         {/* Navigation */}
         <div className={`flex-1 overflow-y-auto pb-6 ${expanded ? "px-2" : "px-2"}`}>
+          {expanded && activeWorkspace && (
+            <div className="mt-3 mb-1 px-1">
+              <div className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5">
+                <Building2 size={14} className="text-muted-foreground flex-shrink-0" />
+                <select
+                  aria-label="Switch workspace"
+                  value={activeWorkspace.id}
+                  onChange={async (e) => {
+                    const nextId = e.target.value
+                    if (nextId === "__new__") {
+                      router.push("/onboarding")
+                      return
+                    }
+                    await switchWorkspace(nextId)
+                    router.refresh()
+                  }}
+                  className="w-full bg-transparent text-xs font-medium text-foreground focus:outline-none truncate"
+                >
+                  {workspaces.map((ws) => (
+                    <option key={ws.id} value={ws.id}>
+                      {ws.name} ({ws.plan})
+                    </option>
+                  ))}
+                  <option value="__new__">+ New workspace...</option>
+                </select>
+              </div>
+              <Link
+                href={`/careers/${activeWorkspace.slug}`}
+                target="_blank"
+                className="mt-1.5 flex items-center justify-between px-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <span className="truncate">Public careers board</span>
+                <ExternalLink size={11} />
+              </Link>
+            </div>
+          )}
           {!expanded && <div className="h-3" />}
           <SectionLabel>Workspace</SectionLabel>
           {renderNav(navItems)}
