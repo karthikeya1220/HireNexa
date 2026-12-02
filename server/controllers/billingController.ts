@@ -175,6 +175,15 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
           })
           .eq('id', workspaceId);
       }
+    } else if (event.type === 'invoice.payment_failed') {
+      const invoice = event.data.object as Stripe.Invoice;
+      const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
+      if (customerId) {
+        await supabaseAdmin
+          .from('workspaces')
+          .update({ subscription_status: 'past_due' })
+          .eq('stripe_customer_id', customerId);
+      }
     }
 
     res.status(200).json({ received: true });

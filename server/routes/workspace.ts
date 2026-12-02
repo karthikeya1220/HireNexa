@@ -12,6 +12,7 @@ import {
   acceptWorkspaceInvite,
   removeWorkspaceMember,
   seedDemoWorkspaceData,
+  listAuditLogs,
 } from '../controllers/workspaceController';
 
 const router = express.Router();
@@ -28,6 +29,7 @@ router.post('/invites/:token/accept', acceptWorkspaceInvite);
 router.get('/current', requireWorkspace, getCurrentWorkspaceDetails);
 router.patch('/current', requireWorkspace, requireWorkspaceRole(['owner', 'admin']), updateCurrentWorkspace);
 router.post('/current/seed-demo', requireWorkspace, requireWorkspaceRole(['owner', 'admin']), seedDemoWorkspaceData);
+router.get('/current/audit-logs', requireWorkspace, requireWorkspaceRole(['owner', 'admin']), listAuditLogs);
 
 // Team & RBAC
 router.get('/current/members', requireWorkspace, listWorkspaceMembers);

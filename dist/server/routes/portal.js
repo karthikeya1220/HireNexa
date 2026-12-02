@@ -15,6 +15,7 @@ const publicApplyLimiter = (0, express_rate_limit_1.default)({
     legacyHeaders: false,
 });
 // Public routes for candidates (no authentication required)
+router.get('/careers/:slug', portalController_1.getPublicCareersBySlug);
 router.get('/offer/:token', offerController_1.getPublicOfferByToken);
 router.post('/offer/:token/respond', offerController_1.respondToPublicOffer);
 router.get('/:jobId', portalController_1.getPublicJobDetails);

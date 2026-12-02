@@ -11,3 +11,4 @@ export declare const inviteWorkspaceMember: (req: WorkspaceRequest, res: Respons
 export declare const acceptWorkspaceInvite: (req: AuthenticatedRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
 export declare const removeWorkspaceMember: (req: WorkspaceRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
 export declare const seedDemoWorkspaceData: (req: WorkspaceRequest, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const listAuditLogs: (req: WorkspaceRequest, res: Response) => Promise<void>;

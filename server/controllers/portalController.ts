@@ -5,6 +5,37 @@ import { analyzeResumeBuffer, type ResumeAnalysis } from '../utils/gemini';
 
 const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'resumes';
 
+// Public branded careers board by workspace slug
+export const getPublicCareersBySlug = async (req: Request, res: Response) => {
+  try {
+    const { slug } = req.params;
+    if (!slug) return res.status(400).json({ error: 'Workspace slug is required' });
+
+    const { data: workspace, error: wsErr } = await supabaseAdmin
+      .from('workspaces')
+      .select('id, name, slug, domain, company_size')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    if (wsErr) throw wsErr;
+    if (!workspace) return res.status(404).json({ error: 'Careers page not found' });
+
+    const { data: jobs, error: jobsErr } = await supabaseAdmin
+      .from('jobs')
+      .select('id, title, company, location, employment_type, experience_required, salary_range, mode_of_work, created_at')
+      .eq('workspace_id', workspace.id)
+      .eq('status', 'active')
+      .order('created_at', { ascending: false });
+
+    if (jobsErr) throw jobsErr;
+
+    res.status(200).json({ workspace, jobs: jobs ?? [] });
+  } catch (error) {
+    console.error('Error loading careers board:', error);
+    res.status(500).json({ error: 'Failed to load careers board' });
+  }
+};
+
 // Public candidate submission (for careers page / vendor link)
 export const submitPublicCandidate = async (req: Request, res: Response) => {
   try {

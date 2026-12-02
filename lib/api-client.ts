@@ -486,6 +486,11 @@ const apiClient = {
     removeMember: (memberId: string) =>
       fetcher({ url: `/workspaces/current/members/${memberId}`, method: 'DELETE' }),
     seedDemo: () => fetcher({ url: '/workspaces/current/seed-demo', method: 'POST' }),
+    getAuditLogs: () => fetcher({ url: '/workspaces/current/audit-logs' }),
+  },
+
+  portal: {
+    getCareers: (slug: string) => fetcher({ url: `/portal/careers/${encodeURIComponent(slug)}`, skipAuth: true }),
   },
 
   interviews: {

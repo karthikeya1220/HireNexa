@@ -570,3 +570,21 @@ export const seedDemoWorkspaceData = async (req: WorkspaceRequest, res: Response
     res.status(500).json({ error: 'Failed to seed sample workspace data' });
   }
 };
+
+export const listAuditLogs = async (req: WorkspaceRequest, res: Response) => {
+  try {
+    const wsId = req.workspace!.id;
+    const { data, error } = await supabaseAdmin
+      .from('audit_logs')
+      .select('id, actor_id, actor_email, action, target_type, target_id, metadata, created_at')
+      .eq('workspace_id', wsId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+    res.status(200).json(data ?? []);
+  } catch (err) {
+    console.error('Error fetching audit logs:', err);
+    res.status(500).json({ error: 'Failed to fetch audit logs' });
+  }
+};

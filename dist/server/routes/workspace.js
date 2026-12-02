@@ -18,6 +18,7 @@ router.post('/invites/:token/accept', workspaceController_1.acceptWorkspaceInvit
 router.get('/current', workspaceMiddleware_1.requireWorkspace, workspaceController_1.getCurrentWorkspaceDetails);
 router.patch('/current', workspaceMiddleware_1.requireWorkspace, (0, workspaceMiddleware_1.requireWorkspaceRole)(['owner', 'admin']), workspaceController_1.updateCurrentWorkspace);
 router.post('/current/seed-demo', workspaceMiddleware_1.requireWorkspace, (0, workspaceMiddleware_1.requireWorkspaceRole)(['owner', 'admin']), workspaceController_1.seedDemoWorkspaceData);
+router.get('/current/audit-logs', workspaceMiddleware_1.requireWorkspace, (0, workspaceMiddleware_1.requireWorkspaceRole)(['owner', 'admin']), workspaceController_1.listAuditLogs);
 // Team & RBAC
 router.get('/current/members', workspaceMiddleware_1.requireWorkspace, workspaceController_1.listWorkspaceMembers);
 router.post('/current/invites', workspaceMiddleware_1.requireWorkspace, (0, workspaceMiddleware_1.requireWorkspaceRole)(['owner', 'admin']), workspaceController_1.inviteWorkspaceMember);

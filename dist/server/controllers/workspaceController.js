@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.seedDemoWorkspaceData = exports.removeWorkspaceMember = exports.acceptWorkspaceInvite = exports.inviteWorkspaceMember = exports.listWorkspaceMembers = exports.updateCurrentWorkspace = exports.getCurrentWorkspaceDetails = exports.switchActiveWorkspace = exports.createWorkspace = exports.listMyWorkspaces = void 0;
+exports.listAuditLogs = exports.seedDemoWorkspaceData = exports.removeWorkspaceMember = exports.acceptWorkspaceInvite = exports.inviteWorkspaceMember = exports.listWorkspaceMembers = exports.updateCurrentWorkspace = exports.getCurrentWorkspaceDetails = exports.switchActiveWorkspace = exports.createWorkspace = exports.listMyWorkspaces = void 0;
 const crypto_1 = __importDefault(require("crypto"));
 const db_1 = require("../db");
 const plan_limits_1 = require("../utils/plan-limits");
@@ -536,3 +536,22 @@ const seedDemoWorkspaceData = async (req, res) => {
     }
 };
 exports.seedDemoWorkspaceData = seedDemoWorkspaceData;
+const listAuditLogs = async (req, res) => {
+    try {
+        const wsId = req.workspace.id;
+        const { data, error } = await db_1.supabaseAdmin
+            .from('audit_logs')
+            .select('id, actor_id, actor_email, action, target_type, target_id, metadata, created_at')
+            .eq('workspace_id', wsId)
+            .order('created_at', { ascending: false })
+            .limit(50);
+        if (error)
+            throw error;
+        res.status(200).json(data !== null && data !== void 0 ? data : []);
+    }
+    catch (err) {
+        console.error('Error fetching audit logs:', err);
+        res.status(500).json({ error: 'Failed to fetch audit logs' });
+    }
+};
+exports.listAuditLogs = listAuditLogs;

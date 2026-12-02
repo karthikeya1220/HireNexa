@@ -3,11 +3,42 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getPublicJobDetails = exports.submitPublicCandidate = void 0;
+exports.getPublicJobDetails = exports.submitPublicCandidate = exports.getPublicCareersBySlug = void 0;
 const crypto_1 = __importDefault(require("crypto"));
 const db_1 = require("../db");
 const gemini_1 = require("../utils/gemini");
 const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'resumes';
+// Public branded careers board by workspace slug
+const getPublicCareersBySlug = async (req, res) => {
+    try {
+        const { slug } = req.params;
+        if (!slug)
+            return res.status(400).json({ error: 'Workspace slug is required' });
+        const { data: workspace, error: wsErr } = await db_1.supabaseAdmin
+            .from('workspaces')
+            .select('id, name, slug, domain, company_size')
+            .eq('slug', slug)
+            .maybeSingle();
+        if (wsErr)
+            throw wsErr;
+        if (!workspace)
+            return res.status(404).json({ error: 'Careers page not found' });
+        const { data: jobs, error: jobsErr } = await db_1.supabaseAdmin
+            .from('jobs')
+            .select('id, title, company, location, employment_type, experience_required, salary_range, mode_of_work, created_at')
+            .eq('workspace_id', workspace.id)
+            .eq('status', 'active')
+            .order('created_at', { ascending: false });
+        if (jobsErr)
+            throw jobsErr;
+        res.status(200).json({ workspace, jobs: jobs !== null && jobs !== void 0 ? jobs : [] });
+    }
+    catch (error) {
+        console.error('Error loading careers board:', error);
+        res.status(500).json({ error: 'Failed to load careers board' });
+    }
+};
+exports.getPublicCareersBySlug = getPublicCareersBySlug;
 // Public candidate submission (for careers page / vendor link)
 const submitPublicCandidate = async (req, res) => {
     try {

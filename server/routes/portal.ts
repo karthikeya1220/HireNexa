@@ -1,6 +1,6 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
-import { getPublicJobDetails, submitPublicCandidate } from '../controllers/portalController';
+import { getPublicJobDetails, submitPublicCandidate, getPublicCareersBySlug } from '../controllers/portalController';
 import { getPublicOfferByToken, respondToPublicOffer } from '../controllers/offerController';
 
 const router = express.Router();
@@ -13,6 +13,7 @@ const publicApplyLimiter = rateLimit({
 });
 
 // Public routes for candidates (no authentication required)
+router.get('/careers/:slug', getPublicCareersBySlug);
 router.get('/offer/:token', getPublicOfferByToken);
 router.post('/offer/:token/respond', respondToPublicOffer);
 router.get('/:jobId', getPublicJobDetails);
