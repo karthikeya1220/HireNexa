@@ -14,17 +14,17 @@ const columns = [
     title: "Use it",
     links: [
       { label: "Upload a resume", href: "/upload-resume" },
-      { label: "Open roles", href: "/jobs" },
-      { label: "Keyword matcher", href: "/keyword-matcher" },
+      { label: "Open roles", href: "/job" },
+      { label: "Pricing", href: "#pricing" },
       { label: "Sign in", href: "/login" },
     ],
   },
   {
-    title: "For vendors",
+    title: "Legal & Trust",
     links: [
-      { label: "Vendor portal", href: "/portal" },
-      { label: "Vendor list", href: "/vendor" },
-      { label: "Help", href: "/help" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+      { label: "Help & Support", href: "/help" },
     ],
   },
 ]

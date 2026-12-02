@@ -5,6 +5,7 @@ import { ScoringSection } from "@/components/landing-page/scoring-section"
 import { PipelineSection } from "@/components/landing-page/pipeline-section"
 import { InsightsSection } from "@/components/landing-page/insights-section"
 import { WorkflowSection } from "@/components/landing-page/workflow-section"
+import { PricingSection } from "@/components/landing-page/pricing-section"
 import { CTASection } from "@/components/landing-page/cta-section"
 import { Footer } from "@/components/landing-page/footer"
 import { BackToTop } from "@/components/landing-page/back-to-top"
@@ -20,6 +21,7 @@ export default function Home() {
         <PipelineSection />
         <InsightsSection />
         <WorkflowSection />
+        <PricingSection />
         <CTASection />
       </main>
       <Footer />
